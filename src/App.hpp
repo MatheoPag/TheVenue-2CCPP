@@ -1,0 +1,26 @@
+#pragma once
+
+#include <memory>
+#include <vector>
+
+#include "Booking.hpp"
+#include "Event.hpp"
+#include "Room.hpp"
+
+class App
+{
+private:
+    std::vector<Room> m_Rooms;
+    std::vector<std::unique_ptr<Event>> m_Events;
+    std::vector<Booking> m_Bookings;
+
+public:
+    void run();
+    void showProgramme();
+    void bookSeats();
+    void adminMenu();
+    void manageRooms();
+    void manageEvents();
+    bool validateEvent(const Event& candidate, int excludeId);
+    void showAnalysis();
+};
