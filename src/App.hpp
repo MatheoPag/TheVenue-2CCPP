@@ -27,4 +27,5 @@ public:
     void manageEvents();
     bool validateEvent(const Event& candidate, int excludeId);
     void showAnalysis();
+    void AddRoom(const Room &new_room);
 };
