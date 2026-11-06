@@ -8,10 +8,10 @@ void App::run() {
 void App::showMenu() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
-    << "\t1. Afficher le programme\n"
-    << "\t2. Réserver une place\n"
-    << "\t3. Administration\n"
-    << "\t4. Quitter\n"
+    << "\t\033[36m1.\033[0m Afficher le programme\n"
+    << "\t\033[36m2.\033[0m Réserver une place\n"
+    << "\t\033[36m3.\033[0m Administration\n"
+    << "\t\033[36m4.\033[0m Quitter\n"
     << "\n";
 
     std::string Choice;
@@ -29,11 +29,24 @@ void App::showMenu() {
         }
     } while (Choice != "1" && Choice != "2" && Choice != "3" && Choice != "4");
 
+    switch (Choice[0]) {
+        case '1' :
+            this->showProgramme();
+            break;
+        case '2' :
+            break;
+        case '3' :
+            break;
+        case '4' :
+            break;
+        default:
+            break;
+    }
 
 }
 
 void App::showProgramme() {
-
+    std::cout << "Programme - " << "X" << " evenements du " << "A" << " au " << "B" << "\033[0m\n";
 }
 
 void App::bookSeats() {
