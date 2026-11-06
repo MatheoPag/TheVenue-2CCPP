@@ -9,9 +9,13 @@
 class Screening : public Event
 {
 private:
-    int m_AgeRating;
+    std::size_t m_AgeRating;
 
 public:
+    Screening(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+              double Price, std::size_t StartTime, std::size_t NbSeats,
+              std::size_t AgeRating);
+
     bool validate() const override;
     std::unique_ptr<Event> clone() const override;
     std::vector<std::string> getParameters() const override;

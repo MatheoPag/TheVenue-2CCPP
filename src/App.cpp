@@ -103,3 +103,6 @@ void App::showAnalysis() {
 
 }
 
+void App::AddRoom(const Room &new_room) {
+    m_Rooms.push_back(new_room);
+}

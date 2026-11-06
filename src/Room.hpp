@@ -2,10 +2,11 @@
 
 #include <string>
 
-class Room
-{
-private:
-    int m_Id;
-    std::string m_Name;
-    int m_Capacity;
+class Room {
+    private:
+        std::string m_Name;
+        int m_Capacity;
+    public:
+        Room(std::string name, int capacity);
+        void describe();
 };

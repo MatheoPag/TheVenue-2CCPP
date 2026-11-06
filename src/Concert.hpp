@@ -5,16 +5,19 @@
 #include <vector>
 
 #include "Event.hpp"
-#include "Time.hpp"
 
 class Concert : public Event
 {
 private:
     std::string m_MusicType;
-    Time m_SoundCheckTime;
-    int m_SoundCheckDuration;
+    std::size_t m_SoundCheckTime;
+    std::size_t m_SoundCheckDuration;
 
 public:
+    Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+            double Price, std::size_t StartTime, std::size_t NbSeats,
+            const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration);
+
     bool validate() const override;
     std::unique_ptr<Event> clone() const override;
     std::vector<std::string> getParameters() const override;

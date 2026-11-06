@@ -1,0 +1,18 @@
+#include "Concert.hpp"
+
+Concert::Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+                 double Price, std::size_t StartTime, std::size_t NbSeats,
+                 const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration)
+    : Event{Name, EventDate, Duration, Price, StartTime, NbSeats},
+      m_MusicType{MusicType}, m_SoundCheckTime{SoundCheckTime}, m_SoundCheckDuration{SoundCheckDuration} {}
+
+// TODO: placeholder bodies, the real logic comes later
+bool Concert::validate() const { return false; }
+
+std::unique_ptr<Event> Concert::clone() const { return nullptr; }
+
+std::vector<std::string> Concert::getParameters() const { return {}; }
+
+bool Concert::setParameter(const std::string&, const std::string&) { return false; }
+
+void Concert::display() const {}
