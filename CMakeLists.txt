@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(Venue
     src/main.cpp
     src/App.cpp
+    src/Data.cpp
 )
 
 # Warnings are part of the build: a project that builds with warnings is not finished
