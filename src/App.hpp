@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <vector>
+#include <iostream>
 
 #include "Booking.hpp"
 #include "Event.hpp"
@@ -16,6 +17,7 @@ private:
 
 public:
     void run();
+    void showMenu();
     void showProgramme();
     void bookSeats();
     void adminMenu();
