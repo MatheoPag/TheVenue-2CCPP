@@ -1,7 +1,20 @@
 #include "iostream"
+#include "App.hpp"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 int main()
 {
-    std::cout << "Hello World";
+    #ifdef _WIN32
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+    #endif
+
+
+    std::unique_ptr<App> app;
+    std::cout << "Bienvenue sur The Venue!\n" ;
+    app->showMenu();
     return 0;
 }

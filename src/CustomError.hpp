@@ -1,0 +1,13 @@
+#include <iostream>
+
+class UnknownTypeError : public std::runtime_error {
+public:
+    explicit UnknownTypeError(const std::string& msg)
+        : std::runtime_error{msg} {}
+};
+
+class InvalideArg : public std::runtime_error {
+public:
+    explicit InvalideArg(const std::string& msg)
+        : std::runtime_error{msg} {}
+};

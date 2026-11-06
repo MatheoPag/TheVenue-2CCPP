@@ -2,10 +2,13 @@
 
 #include <memory>
 #include <vector>
+#include <iostream>
 
 #include "Booking.hpp"
 #include "Event.hpp"
 #include "Room.hpp"
+
+int ConvertInputToInt(const std::string& Input, const int& MaxRange);
 
 class App
 {
@@ -16,6 +19,7 @@ private:
 
 public:
     void run();
+    void showMenu();
     void showProgramme();
     void bookSeats();
     void adminMenu();
