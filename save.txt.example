@@ -1,0 +1,17 @@
+[ROOMS]
+// Type;Name;Capacity
+ROOM;Small Hall;80
+
+[EVENTS]
+// play -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration
+// concert -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration
+// screening -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating
+
+PLAY;ROOM(Small Hall);Hamlet;2026-12-11;19:00;150;20.00;70;3;2;15;
+CONCERT;ROOM(Main Hall);Rock Night;2026-12-10;20:00;120;25.00;180;Rock;18:00;60
+SCREENING;ROOM(Cinema Room);Interstellar;2026-12-12;21:00;169;12.00;100;12
+
+[BOOKINGS]
+// Name;Surname;EventName
+John;Doe;EVENT(Rock Night)
+Jane;Smith;EVENT(Hamlet)
