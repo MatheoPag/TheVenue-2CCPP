@@ -4,6 +4,9 @@
 #include <vector>
 #include "Room.hpp"
 #include "Event.hpp"
+#include "Play.hpp"
+#include "Concert.hpp"
+#include "Screening.hpp"
 #include "Booking.hpp"
 #include "Data.hpp"
 #include "CustomError.hpp"
@@ -33,6 +36,12 @@ std::unique_ptr<Event> MakeEvent(std::istream& ss) {
         size_t SizeTActCount = static_cast<size_t>(std::stoull(ActCount));
         size_t SizeTIntervalAfterAct = static_cast<size_t>(std::stoull(IntervalAfterAct));
         size_t SizeTIntervalDuration = static_cast<size_t>(std::stoull(IntervalDuration));
+        
+        return std::make_unique<Play>(
+            EventName, Date, SizeTDurationMinutes, FloatPrice,
+            SizeTStartTime, SizeTSellableSeats, 
+            SizeTIntervalAfterAct, SizeTIntervalDuration, SizeTActCount
+        );
 
     } else if (Type == "CONCERT") {
         std::string MusicGenre, SoundCheckStart, SoundCheckDuration;
@@ -42,10 +51,21 @@ std::unique_ptr<Event> MakeEvent(std::istream& ss) {
         size_t SizeTSoundCheckStart = static_cast<size_t>(std::stoull(SoundCheckStart));
         size_t SizeTSoundCheckDuration = static_cast<size_t>(std::stoull(SoundCheckDuration));
 
+        return std::make_unique<Concert>(
+            EventName, Date, SizeTDurationMinutes, FloatPrice,
+            SizeTStartTime, SizeTSellableSeats, 
+            MusicGenre, SizeTSoundCheckStart, SizeTSoundCheckDuration
+        );
+
     } else if (Type == "SCREENING") {
         std::string AgeRating; std::getline(ss, AgeRating, ';');
         size_t SizeTAgeRating = static_cast<size_t>(std::stoull(AgeRating));
 
+        return std::make_unique<Screening>(
+            EventName, Date, SizeTDurationMinutes, FloatPrice,
+            SizeTStartTime, SizeTSellableSeats, 
+            SizeTAgeRating
+        );
     }  
     throw UnknownTypeError{"unknown item type: " + Type};
 }
@@ -81,7 +101,7 @@ void Data::load(App& app) {
                 int capacity; ss >> capacity;
                 tmp_rooms.push_back( std::make_unique<Room>(name, capacity));
             } else if (tag == "EVENT") {
-                std::cout << "Initialising a Event\n";
+                tmp_event.push_back(MakeEvent(ss));
             } else if (tag == "BOOKING") {
                 std::string firstname; std::getline(ss, firstname, ';');
                 std::string lastname; std::getline(ss, lastname, ';');
