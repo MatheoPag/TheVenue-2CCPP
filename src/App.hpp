@@ -8,6 +8,8 @@
 #include "Event.hpp"
 #include "Room.hpp"
 
+int ConvertInputToInt(const std::string& Input, const int& MaxRange);
+
 class App
 {
 private:
