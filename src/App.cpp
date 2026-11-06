@@ -34,10 +34,13 @@ void App::showMenu() {
             this->showProgramme();
             break;
         case '2' :
+            this->bookSeats();
             break;
         case '3' :
+            this->adminMenu();
             break;
         case '4' :
+            std::cout << "Au revoir !";
             break;
         default:
             break;
@@ -46,15 +49,17 @@ void App::showMenu() {
 }
 
 void App::showProgramme() {
-    std::cout << "Programme - " << "X" << " evenements du " << "A" << " au " << "B" << "\033[0m\n";
+    std::cout << "Programme - " << "X" << " événement du " << "A" << " au " << "B" << "\n";
 }
 
 void App::bookSeats() {
-
+    std::cout << "Réserver une place - " << "X" << " événement du " << "A" << " au " << "B" << "\n";
+    std::cout << "[Liste des événements]" << "\n";
+    std::cout << "Choisissez un événement : " << "\n";
 }
 
 void App::adminMenu() {
-
+    std::cout << "\033[33mMenu ADMIN\033[0m" << "\n";
 }
 
 void App::manageRooms() {
