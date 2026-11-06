@@ -1,9 +1,9 @@
 #include "Concert.hpp"
 
-Concert::Concert(int Id, const std::string& Name, const Date& EventDate, int Duration,
-                 double Price, const Time& StartTime, int RoomId, int NbSeats,
-                 const std::string& MusicType, const Time& SoundCheckTime, int SoundCheckDuration)
-    : Event{Id, Name, EventDate, Duration, Price, StartTime, RoomId, NbSeats},
+Concert::Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+                 double Price, std::size_t StartTime, std::size_t NbSeats,
+                 const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration)
+    : Event{Name, EventDate, Duration, Price, StartTime, NbSeats},
       m_MusicType{MusicType}, m_SoundCheckTime{SoundCheckTime}, m_SoundCheckDuration{SoundCheckDuration} {}
 
 // TODO: placeholder bodies, the real logic comes later

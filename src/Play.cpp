@@ -1,9 +1,9 @@
 #include "Play.hpp"
 
-Play::Play(int Id, const std::string& Name, const Date& EventDate, int Duration,
-           double Price, const Time& StartTime, int RoomId, int NbSeats,
-           int IntervalAfterAct, int IntervalDuration, int ActCount)
-    : Event{Id, Name, EventDate, Duration, Price, StartTime, RoomId, NbSeats},
+Play::Play(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+           double Price, std::size_t StartTime, std::size_t NbSeats,
+           std::size_t IntervalAfterAct, std::size_t IntervalDuration, std::size_t ActCount)
+    : Event{Name, EventDate, Duration, Price, StartTime, NbSeats},
       m_IntervalAfterAct{IntervalAfterAct}, m_IntervalDuration{IntervalDuration}, m_ActCount{ActCount} {}
 
 // TODO: placeholder bodies, the real logic comes later

@@ -1,6 +1,6 @@
 #include "Event.hpp"
 
-Event::Event(int Id, const std::string& Name, const Date& EventDate, int Duration,
-             double Price, const Time& StartTime, int RoomId, int NbSeats)
-    : m_Id{Id}, m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
-      m_Price{Price}, m_StartTime{StartTime}, m_RoomId{RoomId}, m_NbSeats{NbSeats} {}
+Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+             double Price, std::size_t StartTime, std::size_t NbSeats)
+    : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
+      m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {}

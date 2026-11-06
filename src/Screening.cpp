@@ -1,9 +1,9 @@
 #include "Screening.hpp"
 
-Screening::Screening(int Id, const std::string& Name, const Date& EventDate, int Duration,
-                     double Price, const Time& StartTime, int RoomId, int NbSeats,
-                     int AgeRating)
-    : Event{Id, Name, EventDate, Duration, Price, StartTime, RoomId, NbSeats},
+Screening::Screening(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+                     double Price, std::size_t StartTime, std::size_t NbSeats,
+                     std::size_t AgeRating)
+    : Event{Name, EventDate, Duration, Price, StartTime, NbSeats},
       m_AgeRating{AgeRating} {}
 
 bool Screening::validate() const { return true; }

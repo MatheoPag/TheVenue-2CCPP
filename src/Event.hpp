@@ -5,24 +5,21 @@
 #include <vector>
 
 #include "Booking.hpp"
-#include "Date.hpp"
-#include "Time.hpp"
+#include <cstddef>
 
 class Event {
     private:
-        int m_Id;
         std::string m_Name;
-        Date m_Date;
-        int m_Duration;
+        std::string m_Date;
+        std::size_t m_Duration;
         double m_Price;
-        Time m_StartTime;
-        int m_RoomId;
-        int m_NbSeats;
+        std::size_t m_StartTime;
+        std::size_t m_NbSeats;
         std::vector<std::unique_ptr<Booking>> m_Bookings;
 
     protected:
-        Event(int Id, const std::string& Name, const Date& EventDate, int Duration,
-              double Price, const Time& StartTime, int RoomId, int NbSeats);
+        Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+              double Price, std::size_t StartTime, std::size_t NbSeats);
 
     public:
         virtual ~Event() = default;
