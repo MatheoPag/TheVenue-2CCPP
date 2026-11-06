@@ -1,8 +1,54 @@
-#include "Data.hpp"
-#include "CustomError.hpp"
 #include <filesystem>
 #include <sstream>
+#include <memory>
+#include <vector>
 #include "Room.hpp"
+#include "Event.hpp"
+#include "Booking.hpp"
+#include "Data.hpp"
+#include "CustomError.hpp"
+
+std::unique_ptr<Event> MakeEvent(std::istream& ss) {
+    std::string Type, RoomName, EventName, Date, StartTime, DurationMinutes, SellableSeats, Price;
+
+    std::getline(ss, Type, ';');
+	std::getline(ss, RoomName, ';');
+	std::getline(ss, EventName, ';');
+	std::getline(ss, Date, ';');
+	std::getline(ss, StartTime, ';');
+	std::getline(ss, DurationMinutes, ';');
+	std::getline(ss, Price, ';');
+	std::getline(ss, SellableSeats, ';');
+
+    size_t SizeTStartTime = static_cast<size_t>(std::stoull(StartTime));
+    size_t SizeTDurationMinutes = static_cast<size_t>(std::stoull(DurationMinutes));
+    size_t SizeTSellableSeats = static_cast<size_t>(std::stoull(SellableSeats));
+    float FloatPrice = std::stof(Price);
+
+    if (Type == "PLAY") {
+        std::string ActCount, IntervalAfterAct, IntervalDuration;
+        std::getline(ss, ActCount, ';');
+        std::getline(ss, IntervalAfterAct, ';');
+        std::getline(ss, IntervalDuration, ';');
+        size_t SizeTActCount = static_cast<size_t>(std::stoull(ActCount));
+        size_t SizeTIntervalAfterAct = static_cast<size_t>(std::stoull(IntervalAfterAct));
+        size_t SizeTIntervalDuration = static_cast<size_t>(std::stoull(IntervalDuration));
+
+    } else if (Type == "CONCERT") {
+        std::string MusicGenre, SoundCheckStart, SoundCheckDuration;
+        std::getline(ss, MusicGenre, ';');
+        std::getline(ss, SoundCheckStart, ';');
+        std::getline(ss, SoundCheckDuration, ';');
+        size_t SizeTSoundCheckStart = static_cast<size_t>(std::stoull(SoundCheckStart));
+        size_t SizeTSoundCheckDuration = static_cast<size_t>(std::stoull(SoundCheckDuration));
+
+    } else if (Type == "SCREENING") {
+        std::string AgeRating; std::getline(ss, AgeRating, ';');
+        size_t SizeTAgeRating = static_cast<size_t>(std::stoull(AgeRating));
+
+    }  
+    throw UnknownTypeError{"unknown item type: " + Type};
+}
 
 Data::Data(std::string filepath) : m_Filepath{filepath} {
     
@@ -18,6 +64,10 @@ void Data::load(App& app) {
 
     std::string line;
 
+    std::vector<std::unique_ptr<Room>> tmp_rooms;
+    std::vector<std::unique_ptr<Event>> tmp_event;
+    std::vector<std::unique_ptr<Booking>> tmp_bookings;
+
     while (std::getline(f, line)) {
         if (!line.size() || line[0] == '#') {
             continue;
@@ -29,11 +79,13 @@ void Data::load(App& app) {
             if (tag == "ROOM") {
                 std::string name; std::getline(ss, name, ';');
                 int capacity; ss >> capacity;
-                app.AddRoom(Room(name, capacity));
+                tmp_rooms.push_back( std::make_unique<Room>(name, capacity));
             } else if (tag == "EVENT") {
                 std::cout << "Initialising a Event\n";
             } else if (tag == "BOOKING") {
-                std::cout << "Initialising a Booking\n";
+                std::string firstname; std::getline(ss, firstname, ';');
+                std::string lastname; std::getline(ss, lastname, ';');
+                tmp_bookings.push_back( std::make_unique<Booking>(firstname, lastname));
             } else {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
