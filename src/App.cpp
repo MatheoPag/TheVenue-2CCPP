@@ -33,7 +33,7 @@ void App::showMenu() {
 }
 
 void App::showProgramme() {
-    
+
 }
 
 void App::bookSeats() {
@@ -52,8 +52,8 @@ void App::manageEvents() {
 
 }
 
-bool App::validateEvent(const Event& candidate, int excludeId) {
-
+bool App::validateEvent(const Event&, int) {
+    return false;
 }
 
 void App::showAnalysis() {
