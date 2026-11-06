@@ -11,3 +11,8 @@ public:
     explicit InvalideArg(const std::string& msg)
         : std::runtime_error{msg} {}
 };
+class FileCreationTypeError : public std::runtime_error {
+public:
+    explicit FileCreationTypeError(const std::string& msg)
+        : std::runtime_error{msg} {}
+};
