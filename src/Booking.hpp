@@ -5,8 +5,8 @@
 class Booking
 {
 private:
-    int m_EventId;
     std::string m_FirstName;
     std::string m_LastName;
-    int m_SeatCount;
+public:
+    Booking(const std::string &firstname, const std::string &lastname);
 };
