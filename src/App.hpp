@@ -13,7 +13,7 @@ int ConvertInputToInt(const std::string& Input, const int& MaxRange);
 class App
 {
 private:
-    std::vector<Room> m_Rooms;
+    std::vector<std::unique_ptr<Room>> m_Rooms;
     std::vector<std::unique_ptr<Event>> m_Events;
     std::vector<Booking> m_Bookings;
 
@@ -27,5 +27,6 @@ public:
     void manageEvents();
     bool validateEvent(const Event& candidate, int excludeId);
     void showAnalysis();
-    void AddRoom(const Room &new_room);
+    void AddRoom(std::unique_ptr<Room> NewRoom);
+    void Describe() const;
 };

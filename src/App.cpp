@@ -103,6 +103,13 @@ void App::showAnalysis() {
 
 }
 
-void App::AddRoom(const Room &new_room) {
-    m_Rooms.push_back(new_room);
+void App::AddRoom(std::unique_ptr<Room> NewRoom) {
+    m_Rooms.push_back(std::move(NewRoom));
+}
+
+void App::Describe() const {
+    std::cout << "App have [" << m_Rooms.size() << "] rooms.\n";
+    for (const auto& RoomPtr : m_Rooms) {
+        RoomPtr->Describe();
+    }
 }
