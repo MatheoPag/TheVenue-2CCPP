@@ -14,6 +14,20 @@
 #include "Data.hpp"
 #include "CustomError.hpp"
 
+size_t ConvertToSizeT(const std::string& Value, const std::string& FieldName) {
+    // max 9 number
+    if (Value.size() == 0 || Value.size() > 9) {
+        throw InvalideArg{FieldName + " is not a valid number [" + Value + "]"};
+    }
+    // refuse "-50", "120min", "dix-neuf"
+    for (std::size_t i = 0; i < Value.size(); i++) {
+        if (Value[i] < '0' || Value[i] > '9') {
+            throw InvalideArg{FieldName + " is not a valid number [" + Value + "]"};
+        }
+    }
+    return static_cast<size_t>(std::stoi(Value));
+}
+
 std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istream& ss) {
     std::tuple<std::string, std::string, std::unique_ptr<Event>> tmp_event;
 
@@ -28,9 +42,9 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 	std::getline(ss, Price, ';');
 	std::getline(ss, SellableSeats, ';');
 
-    size_t SizeTStartTime = static_cast<size_t>(std::stoull(StartTime));
-    size_t SizeTDurationMinutes = static_cast<size_t>(std::stoull(DurationMinutes));
-    size_t SizeTSellableSeats = static_cast<size_t>(std::stoull(SellableSeats));
+    size_t SizeTStartTime = ConvertToSizeT(StartTime, "StartTime");
+    size_t SizeTDurationMinutes = ConvertToSizeT(DurationMinutes, "DurationMinutes");
+    size_t SizeTSellableSeats = ConvertToSizeT(SellableSeats, "SellableSeats");
     float FloatPrice = std::stof(Price);
 
     if (Type == "PLAY") {
@@ -38,9 +52,9 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
         std::getline(ss, ActCount, ';');
         std::getline(ss, IntervalAfterAct, ';');
         std::getline(ss, IntervalDuration, ';');
-        size_t SizeTActCount = static_cast<size_t>(std::stoull(ActCount));
-        size_t SizeTIntervalAfterAct = static_cast<size_t>(std::stoull(IntervalAfterAct));
-        size_t SizeTIntervalDuration = static_cast<size_t>(std::stoull(IntervalDuration));
+        size_t SizeTActCount = ConvertToSizeT(ActCount, "ActCount");
+        size_t SizeTIntervalAfterAct = ConvertToSizeT(IntervalAfterAct, "IntervalAfterAct");
+        size_t SizeTIntervalDuration = ConvertToSizeT(IntervalDuration, "IntervalDuration");
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Play>(
@@ -56,8 +70,8 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
         std::getline(ss, MusicGenre, ';');
         std::getline(ss, SoundCheckStart, ';');
         std::getline(ss, SoundCheckDuration, ';');
-        size_t SizeTSoundCheckStart = static_cast<size_t>(std::stoull(SoundCheckStart));
-        size_t SizeTSoundCheckDuration = static_cast<size_t>(std::stoull(SoundCheckDuration));
+        size_t SizeTSoundCheckStart = ConvertToSizeT(SoundCheckStart, "SoundCheckStart");
+        size_t SizeTSoundCheckDuration = ConvertToSizeT(SoundCheckDuration, "SoundCheckDuration");
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Concert>(
@@ -70,7 +84,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 
     } else if (Type == "SCREENING") {
         std::string AgeRating; std::getline(ss, AgeRating, ';');
-        size_t SizeTAgeRating = static_cast<size_t>(std::stoull(AgeRating));
+        size_t SizeTAgeRating = ConvertToSizeT(AgeRating, "AgeRating");
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Screening>(
@@ -100,8 +114,9 @@ void Data::load(App& app) {
     std::vector<std::pair<std::string, std::unique_ptr<Booking>>> tmp_bookings;
     std::map<std::string, std::unique_ptr<Room>> tmp_rooms;
     std::map<std::string, std::pair<std::string, std::unique_ptr<Event>>> tmp_events;
-
+    size_t LineNumber = 0;
     while (std::getline(f, line)) {
+        LineNumber++;
         if (!line.size() || line[0] == '#') {
             continue;
         }
@@ -125,7 +140,7 @@ void Data::load(App& app) {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
         } catch (std::exception &e) {
-            std::cerr << "[Error] " << e.what() << "\n";
+            std::cerr << "[Error] line " << LineNumber << " : " << e.what() << "\n";
         }
     }
 
