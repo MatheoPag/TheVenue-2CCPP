@@ -13,6 +13,6 @@ class Room {
         std::vector<std::unique_ptr<Event>> m_Events;
     public:
         Room(std::string name, int capacity);
-        void describe();
+        void Describe() const;
         void RegisterEvent(std::unique_ptr<Event> NewEvent);
 };

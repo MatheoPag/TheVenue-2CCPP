@@ -10,4 +10,5 @@ private:
 public:
     Booking(const std::string &firstname, const std::string &lastname);
     const std::string GetName() const;
+    void Describe() const;
 };

@@ -28,4 +28,5 @@ public:
     bool validateEvent(const Event& candidate, int excludeId);
     void showAnalysis();
     void AddRoom(std::unique_ptr<Room> NewRoom);
+    void Describe() const;
 };

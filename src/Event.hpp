@@ -23,6 +23,7 @@ class Event {
         
     public:
         void RegisterBooking(std::unique_ptr<Booking> NewBooking);
+        void Describe() const;
         virtual ~Event() = default;
         virtual bool validate() const = 0;
         virtual std::unique_ptr<Event> clone() const = 0;
