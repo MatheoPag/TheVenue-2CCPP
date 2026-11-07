@@ -97,7 +97,7 @@ void Data::load(App& app) {
 
     std::string line;
 
-    std::map<std::string, std::unique_ptr<Booking>> tmp_bookings;
+    std::vector<std::pair<std::string, std::unique_ptr<Booking>>> tmp_bookings;
     std::map<std::string, std::unique_ptr<Room>> tmp_rooms;
     std::map<std::string, std::pair<std::string, std::unique_ptr<Event>>> tmp_events;
 
@@ -120,7 +120,7 @@ void Data::load(App& app) {
                 std::string FirstName; std::getline(ss, FirstName, ';');
                 std::string LastName; std::getline(ss, LastName, ';');
                 std::string EventName; std::getline(ss, EventName, ';');
-                tmp_bookings[EventName] = std::make_unique<Booking>(FirstName, LastName);
+                tmp_bookings.push_back(std::make_pair(EventName, std::make_unique<Booking>(FirstName, LastName)));
             } else {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
@@ -129,16 +129,17 @@ void Data::load(App& app) {
         }
     }
 
-    std::cout << "[Info] All data have been collected.\n";
-    std::cout << "[Info] Initialising Bookings.\n";
-    for (auto& [Key, Value] : tmp_bookings) {
-        auto EventIt = tmp_events.find(Key);
+    // At this point all data have been collected.
+    for (size_t i=0; i < tmp_bookings.size(); i++) {
+        std::unique_ptr<Booking> tmp_booking = std::move(tmp_bookings[i].second);
+        std::string tmp_event_name = tmp_bookings[i].first;
+        
+        auto EventIt = tmp_events.find(tmp_event_name);
         if (EventIt == tmp_events.end()) {
-            std::cerr << "[Error] unknown event: " << Key << "\n";
+            std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
             continue;
         }
-        std::cout << "On trainte la reservation de [" << Value->GetName() << "] pour [" << Key << "].\n";
-        EventIt->second.second->RegisterBooking(std::move(Value));
+        EventIt->second.second->RegisterBooking(std::move(tmp_booking));
     }
 
     std::cout << "[Info] Initialising Events.\n";
@@ -148,11 +149,9 @@ void Data::load(App& app) {
             std::cerr << "[Error] unknown room: " << Value.first << "\n";
             continue;
         }
-        std::cout << "On creer un event [" << Key << "] dans [" << Value.first << "]\n";
         RoomFind->second->RegisterEvent(std::move(Value.second));
     }
     
-    std::cout << "[Info] Initialising Rooms.\n";
     for (auto& [Key, Value] : tmp_rooms) {
         app.AddRoom(std::move(Value));
     }
