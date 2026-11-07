@@ -16,14 +16,14 @@ class Event {
         std::size_t m_StartTime;
         std::size_t m_NbSeats;
         std::vector<std::unique_ptr<Booking>> m_Bookings;
-
+    
     protected:
         Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
-              double Price, std::size_t StartTime, std::size_t NbSeats);
-
+            double Price, std::size_t StartTime, std::size_t NbSeats);
+        
     public:
+        void RegisterBooking(std::unique_ptr<Booking> NewBooking);
         virtual ~Event() = default;
-
         virtual bool validate() const = 0;
         virtual std::unique_ptr<Event> clone() const = 0;
         virtual std::vector<std::string> getParameters() const = 0;
