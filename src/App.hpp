@@ -19,6 +19,7 @@ private:
 
 public:
     void run();
+    void logoAffichage();
     void showMenu();
     void showProgramme();
     void bookSeats();

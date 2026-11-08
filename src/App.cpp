@@ -34,13 +34,7 @@ int ConvertInputToInt(const std::string &Input, const int &MaxRange) { // MaxRan
     return IntChoice;
 }
 
-void App::run() {
-    this->showMenu();
-    this->Describe();
-    this->showMenu();
-}
-
-void App::showMenu() {
+void App::logoAffichage(){
         std::cout << "+-------------------------------------------------------------------------------------+""\n";
         std::cout << "\n";
     std::cout << "+-------------+  +---+    +---+   +----------+""\n";
@@ -66,8 +60,17 @@ void App::showMenu() {
         std::cout << "+-------------------------------------------------------------------------------------+""\n";
 
         std::cout << "\n";
-    std::cout << "\t\033[33mBienvenue sur THEVENUS.\033[0m \n";
+    std::cout << "\t\t\t\t\033[33mBienvenue sur THE VENUS.\033[0m \n";
+}
 
+void App::run() {
+    this->logoAffichage();
+    this->showMenu();
+    this->Describe();
+    this->showMenu();
+}
+
+void App::showMenu() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
     << "\t\033[36m1.\033[0m Afficher le programme\n"
