@@ -16,3 +16,9 @@ std::vector<std::string> Concert::getParameters() const { return {}; }
 bool Concert::setParameter(const std::string&, const std::string&) { return false; }
 
 void Concert::display() const {}
+
+std::string Concert::GetType() const { return "CONCERT"; }
+
+std::string Concert::GetExtraRawInfos() const {
+    return ";" + m_MusicType + ";" + std::to_string(m_SoundCheckTime) + ";" + std::to_string(m_SoundCheckDuration);
+}

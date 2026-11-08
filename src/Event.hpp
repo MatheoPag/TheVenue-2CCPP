@@ -20,6 +20,7 @@ class Event {
     protected:
         Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats);
+        virtual std::string GetExtraRawInfos() const = 0;
         
     public:
         void RegisterBooking(std::unique_ptr<Booking> NewBooking);
@@ -30,4 +31,6 @@ class Event {
         virtual std::vector<std::string> getParameters() const = 0;
         virtual bool setParameter(const std::string& name, const std::string& value) = 0;
         virtual void display() const = 0;
+        virtual std::string GetType() const = 0;
+        std::string GetRawInfos(const std::string& RoomName) const;
 };

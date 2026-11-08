@@ -14,3 +14,14 @@ void Room::Describe() const {
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
   m_Events.push_back(std::move(NewEvent));
 }
+
+std::string Room::GetRawInfos() const {
+  std::string RawInfos = "ROOM;" + m_Name + ";" + std::to_string(m_Capacity) + "\n";
+  for (const std::unique_ptr<Event> &EventPtr : m_Events) {
+    if (!EventPtr) {
+      continue;
+    }
+    RawInfos += EventPtr->GetRawInfos(m_Name);
+  }
+  return RawInfos;
+}

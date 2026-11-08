@@ -15,4 +15,5 @@ class Room {
         Room(std::string name, int capacity);
         void Describe() const;
         void RegisterEvent(std::unique_ptr<Event> NewEvent);
+        std::string GetRawInfos() const;
 };
