@@ -18,8 +18,7 @@ int main()
     std::unique_ptr<App> app = std::make_unique<App>();
 
     data->load(*app);
-    app->Describe();
-    std::cout << "Bienvenue sur The Venue!\n";
-    app->showMenu();
+    app->run();
+
     return 0;
 }

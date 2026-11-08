@@ -2,8 +2,42 @@
 #include "CustomError.hpp"
 #include "Utils.hpp"
 
+void App::logoAffichage(){
+        std::cout << "+-------------------------------------------------------------------------------------+""\n";
+        std::cout << "\n";
+    std::cout << "+-------------+  +---+    +---+   +----------+""\n";
+    std::cout << "|             |  |   |    |   |   |          |""\n";
+    std::cout << "+----+   +----+  |   |    |   |   |  --------+""\n";
+    std::cout << "     |   |       |   |    |   |   |  |""\n";
+    std::cout << "     |   |       |   [====]   |   |  [===]""\n";
+    std::cout << "     |   |       |   |    |   |   |  |""\n";
+    std::cout << "     |   |       |   |    |   |   |  --------+""\n";
+    std::cout << "     |   |       |   |    |   |   |          |""\n";
+    std::cout << "     +---+       +---+    +---+   +----------+""\n";
+        std::cout << "\n";
+    std::cout << "+---+           +---+   +--------+    +----+     +--+   +--+    +--+  +--------+""\n";
+    std::cout << " \\  \\           /  /    |        |    |     \\    |  |   |  |    |  |  |        |""\n";
+    std::cout << "  |  |         |  |     |  ------+    |  |\\  |   |  |   |  |    |  |  |  ------+""\n";
+    std::cout << "   \\  \\       /  /      |  |          |  | |  \\  |  |   |  |    |  |  |  |""\n";
+    std::cout << "    |  |     |  |       |  [===]      |  |  \\  \\ |  |   |  |    |  |  |  [===]  ""\n";
+    std::cout << "     \\  \\   /  /        |  |          |  |   |  ||  |   |  |    |  |  |  |""\n";
+    std::cout << "      |  +-+  |         |  ------+    |  |    \\  |  |   |  +----+  |  |  ------+""\n";
+    std::cout << "       \\     /          |        |    |  |     \\    |   |          |  |        |""\n";
+    std::cout << "        +---+           +--------+    +--+      +---+   +----------+  +--------+""\n";
+        std::cout << "\n";
+        std::cout << "+-------------------------------------------------------------------------------------+""\n";
+
+        std::cout << "\n";
+    std::cout << "\t\t\t\t\033[33mBienvenue sur THE VENUS.\033[0m \n";
+}
+
 void App::run() {
+    this->logoAffichage();
     this->showMenu();
+    this->Describe();
+    while (m_Running) {
+        this->showMenu();
+    }
 }
 
 void App::showMenu() {
@@ -35,6 +69,7 @@ void App::showMenu() {
             break;
         case 4 :
             std::cout << "Au revoir !";
+            m_Running = false;
             break;
         default:
             break;

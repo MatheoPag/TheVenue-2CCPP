@@ -16,9 +16,11 @@ private:
     std::vector<std::unique_ptr<Room>> m_Rooms;
     std::vector<std::unique_ptr<Event>> m_Events;
     std::vector<Booking> m_Bookings;
+    bool m_Running = true;
 
 public:
     void run();
+    void logoAffichage();
     void showMenu();
     void showProgramme();
     void bookSeats();
