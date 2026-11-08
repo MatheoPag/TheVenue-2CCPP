@@ -113,3 +113,7 @@ void App::Describe() const {
         RoomPtr->Describe();
     }
 }
+
+const std::vector<std::unique_ptr<Room>>& App::GetRooms() const {
+    return m_Rooms;
+}
