@@ -76,8 +76,14 @@ void App::showMenu() {
 }
 
 void App::showProgramme() {
-    std::cout << "Programme - " << "X" << " événement du " << "A" << " au " << "B" << "\n";
+    std::cout << "Programme - " << m_Rooms.size() << " salles\n\n";
+    for (const auto& RoomPtr : m_Rooms) {
+        RoomPtr->roomDisplay();
+    }
 }
+
+
+
 
 void App::bookSeats() {
     std::cout << "Réserver une place - " << "X" << " événement du " << "A" << " au " << "B" << "\n";

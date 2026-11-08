@@ -20,6 +20,7 @@ private:
 
 public:
     void run();
+    void Display();
     void logoAffichage();
     void showMenu();
     void showProgramme();

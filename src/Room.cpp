@@ -35,6 +35,13 @@ void Room::Describe() const {
     }
 }
 
+void Room::roomDisplay () {
+    std::cout << "Nom de la salle : " << m_Name << "\n";
+    std::cout << "Peux avoir : " << m_Capacity << "\n" ;
+    std::cout << "Il a : " << m_Events.size() << " évenement" << "\n";;  
+}
+
+
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
     m_Events.push_back(std::move(NewEvent));
 }
