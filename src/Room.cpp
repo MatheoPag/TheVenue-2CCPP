@@ -35,10 +35,14 @@ void Room::Describe() const {
     }
 }
 
-void Room::roomDisplay () {
-    std::cout << "Nom de la salle : " << m_Name << "\n";
-    std::cout << "Peux avoir : " << m_Capacity << "\n" ;
-    std::cout << "Il a : " << m_Events.size() << " évenement" << "\n";;  
+const std::string& Room::GetName() const { 
+    return m_Name; 
+}
+int Room::GetCapacity() const { 
+    return m_Capacity; 
+}
+const std::vector<std::unique_ptr<Event>>& Room::GetEvents() const { 
+    return m_Events; 
 }
 
 

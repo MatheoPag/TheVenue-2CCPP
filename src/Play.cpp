@@ -1,4 +1,5 @@
 #include "Play.hpp"
+#include <iostream>
 
 Play::Play(const std::string& Name, const std::string& EventDate, std::size_t Duration,
            double Price, std::size_t StartTime, std::size_t NbSeats,
@@ -15,9 +16,20 @@ std::vector<std::string> Play::getParameters() const { return {}; }
 
 bool Play::setParameter(const std::string&, const std::string&) { return false; }
 
-void Play::display() const {}
+void Play::display() const {
+    std::cout << "[Play]\n";
+    eventDisplay();
+    playDisplay();
+    std::cout << "\n";
+}
 
 std::string Play::GetType() const { return "PLAY"; }
 std::string Play::GetExtraRawInfos() const {
     return ";" + std::to_string(m_ActCount) + ";" + std::to_string(m_IntervalAfterAct) + ";" + std::to_string(m_IntervalDuration);
 }
+
+void Play::playDisplay() const {
+    std::cout << "  " << GetDuration() << " min, interval after act "
+              << m_IntervalAfterAct << "\n";
+}
+

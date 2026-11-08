@@ -76,10 +76,34 @@ void App::showMenu() {
 }
 
 void App::showProgramme() {
-    std::cout << "Programme - " << m_Rooms.size() << " salles\n\n";
+    std::cout << "\033[33mProgramme\033[0m\n\n";
+    
+
     for (const auto& RoomPtr : m_Rooms) {
-        RoomPtr->roomDisplay();
+        std::cout << "+---------------------------------------+""\n";
+        std::cout << "Salle : " << RoomPtr->GetName() << " (" << RoomPtr->GetCapacity() << " places)\n";
+        std::cout << "\n";
+
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            std::cout << "+-------------------------------+""\n";
+            std::cout << "\t" << EventPtr->GetDate();
+            std::cout << "\tHeure : " << EventPtr->GetStartTime() << "\n"; 
+
+            std::cout << "  [" << EventPtr->GetType() << "] " ;
+            std::cout << EventPtr->GetName();
+            std::cout << "\t Siege : " << EventPtr->GetBookingCount()
+                      << " / " << EventPtr->GetNbSeats() << "\n";
+            std::cout << "\t" << EventPtr->GetDuration() << " min\n";
+            
+
+            std::cout << "\tPrix : " << EventPtr->GetPrice() << " EUR\n";
+            std::cout << "\n";
+        }
+        std::cout << "+-------------------------------+""\n";
+        std::cout << "\n";
+        
     }
+    std::cout << "+---------------------------------------+""\n";
 }
 
 
