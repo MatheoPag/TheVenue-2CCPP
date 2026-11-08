@@ -101,11 +101,34 @@ Data::Data(std::string filepath) : m_Filepath{filepath} {
     
 }
 
-bool Data::save_existe() {
+bool Data::SaveExist() {
     return std::filesystem::exists(m_Filepath);
 }
 
+void Data::InitSave(App& app){
+    std::ofstream output_file;
+    try {
+        output_file.open(m_Filepath);
+        if (!output_file.is_open()) {
+            throw FileCreationTypeError{"Error in creating file!"};
+        }
+        std::cout << "Avant de commencer, vous aurez besoin d'au moins une salle.\n";
+
+        std::pair NewRoomInfos = RoomForm();
+        app.AddRoom(std::make_unique<Room>(NewRoomInfos.first, NewRoomInfos.second));
+
+        this->save(app);
+    } catch (std::exception &e) {
+        std::cerr << e.what() << "\n";
+    }
+}
+
 void Data::load(App& app) {
+    if (!SaveExist()) {
+        this->InitSave(app);
+        return;
+    }
+
     std::cout << "Lecture du fichier " << m_Filepath << "...\n";
     std::ifstream f(m_Filepath);
 
@@ -170,18 +193,15 @@ void Data::load(App& app) {
     for (auto& [Key, Value] : tmp_rooms) {
         app.AddRoom(std::move(Value));
     }
-
-    this->save(app);
 }
 
 bool Data::save(const App& app){
-    std::string tmp_file_output = "output.test";
-    std::cout << "Sauvegarde dans " << tmp_file_output << "...\n";
+    std::cout << "Sauvegarde dans " << m_Filepath << "...\n";
     std::ofstream OutputFile;
     try {
-        OutputFile.open(tmp_file_output);
+        OutputFile.open(m_Filepath);
         if (!OutputFile.is_open()) {
-            throw FileCreationTypeError{"cannot open file: " + tmp_file_output};
+            throw FileCreationTypeError{"cannot open file: " + m_Filepath};
         }
 
         OutputFile << "# ROOM;Name;Capacity\n"
@@ -200,7 +220,7 @@ bool Data::save(const App& app){
 
         OutputFile.close();
         if (OutputFile.fail()) {
-            throw FileWriteError{"cannot write file: " + tmp_file_output};
+            throw FileWriteError{"cannot write file: " + m_Filepath};
         }
     } catch (std::exception &e) {
         std::cerr << "[Error] " << e.what() << "\n";

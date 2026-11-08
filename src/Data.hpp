@@ -6,9 +6,10 @@
 class Data {
     private:
         std::string m_Filepath;
-        bool save_existe();
+        bool SaveExist();
     public:
         Data(std::string filepath);
         void load(App& app);
         bool save(const App& app);
+        void InitSave(App& app);
 };
