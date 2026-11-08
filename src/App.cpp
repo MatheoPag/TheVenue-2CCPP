@@ -86,6 +86,8 @@ void App::showMenu() {
         std::cout << "\n";
         std::cout << "+-------------------------------------------------------------------------------------+""\n";
 
+        std::cout << "\n";
+    std::cout << "\t\033[33mBienvenue sur THEVENUS.\033[0m \n";
 
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
