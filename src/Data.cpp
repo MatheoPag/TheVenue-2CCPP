@@ -101,7 +101,7 @@ Data::Data(std::string filepath) : m_Filepath{filepath} {
     
 }
 
-bool Data::file_existe() {
+bool Data::save_existe() {
     return std::filesystem::exists(m_Filepath);
 }
 
@@ -170,5 +170,42 @@ void Data::load(App& app) {
     for (auto& [Key, Value] : tmp_rooms) {
         app.AddRoom(std::move(Value));
     }
-    
+
+    this->save(app);
 }
+
+bool Data::save(const App& app){
+    std::string tmp_file_output = "output.test";
+    std::cout << "Sauvegarde dans " << tmp_file_output << "...\n";
+    std::ofstream OutputFile;
+    try {
+        OutputFile.open(tmp_file_output);
+        if (!OutputFile.is_open()) {
+            throw FileCreationTypeError{"cannot open file: " + tmp_file_output};
+        }
+
+        OutputFile << "# ROOM;Name;Capacity\n"
+                   << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
+                   << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
+                   << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
+                   << "# BOOKING;FirstName;LastName;EventName\n\n";
+
+        for (const std::unique_ptr<Room>& Rooms : app.GetRooms()) {
+            if (!Rooms) {
+                std::cerr << "[Error] empty room skipped.\n";
+                continue;
+            }
+            OutputFile << Rooms->GetRawInfos();
+        }
+
+        OutputFile.close();
+        if (OutputFile.fail()) {
+            throw FileWriteError{"cannot write file: " + tmp_file_output};
+        }
+    } catch (std::exception &e) {
+        std::cerr << "[Error] " << e.what() << "\n";
+        return false;
+    }
+    std::cout << "[Info] Save done.\n";
+    return true;
+};
