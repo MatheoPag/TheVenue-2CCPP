@@ -17,3 +17,5 @@ class Room {
         void RegisterEvent(std::unique_ptr<Event> NewEvent);
         std::string GetRawInfos() const;
 };
+
+std::pair<std::string, int> RoomForm();
