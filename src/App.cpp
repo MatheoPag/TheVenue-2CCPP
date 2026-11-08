@@ -32,9 +32,8 @@ void App::logoAffichage(){
 }
 
 void App::run() {
-    this->logoAffichage();
-    this->showMenu();
     this->Describe();
+    this->logoAffichage();
     while (m_Running) {
         this->showMenu();
     }

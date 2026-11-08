@@ -180,7 +180,6 @@ void Data::load(App& app) {
         EventIt->second.second->RegisterBooking(std::move(tmp_booking));
     }
 
-    std::cout << "[Info] Initialising Events.\n";
     for (auto& [Key, Value] : tmp_events) {
         auto RoomFind = tmp_rooms.find(Value.first);
         if (RoomFind == tmp_rooms.end()) {
