@@ -14,7 +14,7 @@ int main()
         SetConsoleCP(CP_UTF8);
     #endif
 
-    std::unique_ptr<Data> data = std::make_unique<Data>("save.txt.example");
+    std::unique_ptr<Data> data = std::make_unique<Data>("save.txt");
     std::unique_ptr<App> app = std::make_unique<App>();
 
     data->load(*app);
