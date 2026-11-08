@@ -15,3 +15,9 @@ std::vector<std::string> Screening::getParameters() const { return {}; }
 bool Screening::setParameter(const std::string&, const std::string&) { return false; }
 
 void Screening::display() const {}
+
+std::string Screening::GetType() const { return "SCREENING"; }
+
+std::string Screening::GetExtraRawInfos() const {
+    return ";" + std::to_string(m_AgeRating);
+}

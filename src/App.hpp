@@ -29,4 +29,5 @@ public:
     void showAnalysis();
     void AddRoom(std::unique_ptr<Room> NewRoom);
     void Describe() const;
+    const std::vector<std::unique_ptr<Room>>& GetRooms() const;
 };

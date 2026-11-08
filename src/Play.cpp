@@ -16,3 +16,8 @@ std::vector<std::string> Play::getParameters() const { return {}; }
 bool Play::setParameter(const std::string&, const std::string&) { return false; }
 
 void Play::display() const {}
+
+std::string Play::GetType() const { return "PLAY"; }
+std::string Play::GetExtraRawInfos() const {
+    return ";" + std::to_string(m_ActCount) + ";" + std::to_string(m_IntervalAfterAct) + ";" + std::to_string(m_IntervalDuration);
+}

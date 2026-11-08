@@ -4,11 +4,12 @@
 #include <fstream>
 
 class Data {
-private:
-    std::string m_Filepath;
-    bool file_existe();
-public:
-    Data(std::string filepath);
-    void load(App& app);
-    bool save(const App& app);
+    private:
+        std::string m_Filepath;
+        bool SaveExist();
+    public:
+        Data(std::string filepath);
+        void load(App& app);
+        bool save(const App& app);
+        void InitSave(App& app);
 };

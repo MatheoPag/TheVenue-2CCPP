@@ -16,3 +16,9 @@ public:
     explicit FileCreationTypeError(const std::string& msg)
         : std::runtime_error{msg} {}
 };
+
+class FileWriteError : public std::runtime_error {
+public:
+    explicit FileWriteError(const std::string& msg)
+        : std::runtime_error{msg} {}
+};

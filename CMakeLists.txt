@@ -20,6 +20,7 @@ add_executable(Venue
     src/Concert.cpp
     src/Play.cpp
     src/Screening.cpp
+    src/Utils.cpp
 )
 
 # Warnings are part of the build: a project that builds with warnings is not finished

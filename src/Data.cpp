@@ -101,11 +101,34 @@ Data::Data(std::string filepath) : m_Filepath{filepath} {
     
 }
 
-bool Data::file_existe() {
+bool Data::SaveExist() {
     return std::filesystem::exists(m_Filepath);
 }
 
+void Data::InitSave(App& app){
+    std::ofstream output_file;
+    try {
+        output_file.open(m_Filepath);
+        if (!output_file.is_open()) {
+            throw FileCreationTypeError{"Error in creating file!"};
+        }
+        std::cout << "Avant de commencer, vous aurez besoin d'au moins une salle.\n";
+
+        std::pair NewRoomInfos = RoomForm();
+        app.AddRoom(std::make_unique<Room>(NewRoomInfos.first, NewRoomInfos.second));
+
+        this->save(app);
+    } catch (std::exception &e) {
+        std::cerr << e.what() << "\n";
+    }
+}
+
 void Data::load(App& app) {
+    if (!SaveExist()) {
+        this->InitSave(app);
+        return;
+    }
+
     std::cout << "Lecture du fichier " << m_Filepath << "...\n";
     std::ifstream f(m_Filepath);
 
@@ -170,5 +193,39 @@ void Data::load(App& app) {
     for (auto& [Key, Value] : tmp_rooms) {
         app.AddRoom(std::move(Value));
     }
-    
 }
+
+bool Data::save(const App& app){
+    std::cout << "Sauvegarde dans " << m_Filepath << "...\n";
+    std::ofstream OutputFile;
+    try {
+        OutputFile.open(m_Filepath);
+        if (!OutputFile.is_open()) {
+            throw FileCreationTypeError{"cannot open file: " + m_Filepath};
+        }
+
+        OutputFile << "# ROOM;Name;Capacity\n"
+                   << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
+                   << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
+                   << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
+                   << "# BOOKING;FirstName;LastName;EventName\n\n";
+
+        for (const std::unique_ptr<Room>& Rooms : app.GetRooms()) {
+            if (!Rooms) {
+                std::cerr << "[Error] empty room skipped.\n";
+                continue;
+            }
+            OutputFile << Rooms->GetRawInfos();
+        }
+
+        OutputFile.close();
+        if (OutputFile.fail()) {
+            throw FileWriteError{"cannot write file: " + m_Filepath};
+        }
+    } catch (std::exception &e) {
+        std::cerr << "[Error] " << e.what() << "\n";
+        return false;
+    }
+    std::cout << "[Info] Save done.\n";
+    return true;
+};
