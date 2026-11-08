@@ -67,7 +67,9 @@ void App::run() {
     this->logoAffichage();
     this->showMenu();
     this->Describe();
-    this->showMenu();
+    while (m_Running) {
+        this->showMenu();
+    }
 }
 
 void App::showMenu() {
@@ -99,6 +101,7 @@ void App::showMenu() {
             break;
         case 4 :
             std::cout << "Au revoir !";
+            m_Running = false;
             break;
         default:
             break;
