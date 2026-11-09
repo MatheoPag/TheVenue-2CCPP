@@ -75,6 +75,20 @@ void App::showMenu() {
     }
 }
 
+std::string App::MinutesToHour(std::size_t Minutes) {
+    std::size_t Heures = Minutes / 60;
+    std::size_t Min = Minutes % 60;
+
+    std::string Result = std::to_string(Heures) + "h";
+
+    if (Min < 10) {
+        Result += "0";
+    }
+    Result += std::to_string(Min);
+
+    return Result;
+}
+
 void App::showProgramme() {
     std::cout << "\033[33mProgramme\033[0m\n\n";
     
@@ -87,7 +101,7 @@ void App::showProgramme() {
         for (const auto& EventPtr : RoomPtr->GetEvents()) {
             std::cout << "+-------------------------------+""\n";
             std::cout << "\t" << EventPtr->GetDate();
-            std::cout << "\tHeure : " << EventPtr->GetStartTime() << "\n"; 
+            std::cout << "\tHeure : " << MinutesToHour(EventPtr->GetStartTime()) << "\n"; 
 
             std::cout << "  [" << EventPtr->GetType() << "] " ;
             std::cout << EventPtr->GetName();
