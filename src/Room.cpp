@@ -3,16 +3,19 @@
 #include <tuple>
 #include "Room.hpp"
 #include "Utils.hpp"
+#include "CustomError.hpp"
 
 std::pair<std::string, int> RoomForm() {
     std::string RoomName;
     while (RoomName.empty()) {
         std::cout << "Quel est le nom de votre salle ? : ";
         std::cin >> RoomName;
-        if (RoomName.find(';') != std::string::npos) {
-            std::cerr << "[Error] The name must not contain ';'.\n";
+        try {
+            CheckTextField(RoomName, "RoomName");
+        } catch (const InvalideArg& Error) {
+            std::cerr << "[Error] " << Error.what() << "\n";
             RoomName.clear();
-        } 
+        }
     };
     int Capacity = 0;
     while (Capacity == 0) {
