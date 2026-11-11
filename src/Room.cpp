@@ -38,6 +38,17 @@ void Room::Describe() const {
     }
 }
 
+const std::string& Room::GetName() const { 
+    return m_Name; 
+}
+int Room::GetCapacity() const { 
+    return m_Capacity; 
+}
+const std::vector<std::unique_ptr<Event>>& Room::GetEvents() const { 
+    return m_Events; 
+}
+
+
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
     if (!NewEvent) {
         throw InvalideArg{"no event to register in room [" + m_Name + "]"};

@@ -124,3 +124,17 @@ int ConvertInputToInt(const std::string &Input, const int &MaxRange) {
     }
     return IntChoice;
 }
+
+std::string MinutesToHour(std::size_t Minutes) {
+    std::size_t Heures = Minutes / 60;
+    std::size_t Min = Minutes % 60;
+
+    std::string Result = std::to_string(Heures) + "h";
+
+    if (Min < 10) {
+        Result += "0";
+    }
+    Result += std::to_string(Min);
+
+    return Result;
+}

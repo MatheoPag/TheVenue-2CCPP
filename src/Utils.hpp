@@ -17,3 +17,4 @@ void CheckTextField(const std::string& Value, const std::string& FieldName);
 
 // Throws InvalideArg if the date is not a real date written YYYY-MM-DD
 void CheckDate(const std::string& Value, const std::string& FieldName);
+std::string MinutesToHour(std::size_t Minutes);

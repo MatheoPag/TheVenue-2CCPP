@@ -1,5 +1,6 @@
 #include "Screening.hpp"
 #include "CustomError.hpp"
+#include "Utils.hpp"
 
 Screening::Screening(const std::string& Name, const std::string& EventDate, std::size_t Duration,
                      double Price, std::size_t StartTime, std::size_t NbSeats,
@@ -27,3 +28,7 @@ std::string Screening::GetType() const { return "SCREENING"; }
 std::string Screening::GetExtraRawInfos() const {
     return ";" + std::to_string(m_AgeRating);
 }
+
+std::string Screening::GetDetail() const {
+    return "Recomandation d'âge : " + std::to_string(m_AgeRating) + " ans";
+};

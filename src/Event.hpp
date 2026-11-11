@@ -23,13 +23,19 @@ class Event {
         virtual std::string GetExtraRawInfos() const = 0;
         
     public:
-        const std::string& GetName() const;
-        const std::string& GetDate() const;
-        std::size_t GetNbSeats() const;
         // Minute from which the room is busy: a kind with a set-up time (sound check...) overrides it
         virtual std::size_t GetOccupiedStart() const;
         // Minute at which the room is free again
         std::size_t GetOccupiedEnd() const;
+        void eventDisplay() const;
+        std::size_t GetDuration() const;
+        const std::string& GetName() const;
+        const std::string& GetDate() const;
+        std::size_t GetStartTime() const;
+        double GetPrice() const;
+        std::size_t GetNbSeats() const;
+        std::size_t GetBookingCount() const;
+
         void RegisterBooking(std::unique_ptr<Booking> NewBooking);
         void Describe() const;
         virtual ~Event() = default;
@@ -40,4 +46,7 @@ class Event {
         virtual void display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
+
+        // full
+        virtual std::string GetDetail() const = 0;
 };

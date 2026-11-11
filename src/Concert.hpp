@@ -26,4 +26,5 @@ public:
     std::size_t GetOccupiedStart() const override;
     std::string GetType() const;
     std::string GetExtraRawInfos() const;
+    std::string GetDetail() const override;
 };

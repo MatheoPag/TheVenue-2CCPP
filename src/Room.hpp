@@ -16,6 +16,9 @@ class Room {
         void Describe() const;
         void RegisterEvent(std::unique_ptr<Event> NewEvent);
         std::string GetRawInfos() const;
+        const std::string& GetName() const;
+        int GetCapacity() const;
+        const std::vector<std::unique_ptr<Event>>& GetEvents() const;
 };
 
 std::pair<std::string, int> RoomForm();
