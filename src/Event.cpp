@@ -21,6 +21,35 @@ void Event::Describe() const {
   }
 }
 
+const std::string& Event::GetName() const {
+  return m_Name; 
+}
+const std::string& Event::GetDate() const {
+  return m_Date; 
+}
+std::size_t Event::GetStartTime() const {
+  return m_StartTime; 
+}
+double Event::GetPrice() const {
+  return m_Price; 
+}
+std::size_t Event::GetNbSeats() const {
+  return m_NbSeats; 
+}
+std::size_t Event::GetBookingCount() const {
+  return m_Bookings.size(); 
+}
+
+void Event::eventDisplay() const {
+    std::cout << m_Date << " " << m_StartTime << "\n";
+    std::cout << "  " << m_Name << "   " << m_Price << " EUR\n";
+    std::cout << "  " << m_Bookings.size() << " / " << m_NbSeats << " seats\n";
+}
+
+std::size_t Event::GetDuration() const {
+    return m_Duration;
+}
+
 std::string Event::GetRawInfos(const std::string& RoomName) const {
   std::stringstream Line;
   Line << "EVENT;" << GetType() << ";" << RoomName << ";" << m_Name << ";" << m_Date << ";"

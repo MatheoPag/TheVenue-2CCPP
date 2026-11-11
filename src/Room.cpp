@@ -35,6 +35,17 @@ void Room::Describe() const {
     }
 }
 
+const std::string& Room::GetName() const { 
+    return m_Name; 
+}
+int Room::GetCapacity() const { 
+    return m_Capacity; 
+}
+const std::vector<std::unique_ptr<Event>>& Room::GetEvents() const { 
+    return m_Events; 
+}
+
+
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
     m_Events.push_back(std::move(NewEvent));
 }

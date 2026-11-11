@@ -1,4 +1,5 @@
 #include "Concert.hpp"
+#include "Utils.hpp"
 
 Concert::Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
                  double Price, std::size_t StartTime, std::size_t NbSeats,
@@ -21,4 +22,8 @@ std::string Concert::GetType() const { return "CONCERT"; }
 
 std::string Concert::GetExtraRawInfos() const {
     return ";" + m_MusicType + ";" + std::to_string(m_SoundCheckTime) + ";" + std::to_string(m_SoundCheckDuration);
+}
+
+std::string Concert::GetDetail() const {
+    return m_MusicType + " - " + MinutesToHour(m_SoundCheckTime) + " - Phase de préparation technique : " + MinutesToHour(m_SoundCheckDuration); 
 }
