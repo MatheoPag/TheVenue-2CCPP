@@ -17,6 +17,9 @@ bool Concert::setParameter(const std::string&, const std::string&) { return fals
 
 void Concert::display() const {}
 
+// The room is busy from the start of the sound check, not only during the show
+std::size_t Concert::GetOccupiedStart() const { return m_SoundCheckTime; }
+
 std::string Concert::GetType() const { return "CONCERT"; }
 
 std::string Concert::GetExtraRawInfos() const {

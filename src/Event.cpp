@@ -9,6 +9,10 @@ Event::Event(const std::string& Name, const std::string& EventDate, std::size_t 
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
       m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {}
 
+std::size_t Event::GetOccupiedStart() const { return m_StartTime; }
+
+std::size_t Event::GetOccupiedEnd() const { return m_StartTime + m_Duration; }
+
 void Event::RegisterBooking(std::unique_ptr<Booking> NewBooking) {
   m_Bookings.push_back(std::move(NewBooking));
 }
