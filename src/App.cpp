@@ -1,6 +1,7 @@
 #include "App.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
+#include <algorithm>
 
 void App::logoAffichage(){
         std::cout << "+-------------------------------------------------------------------------------------+""\n";
@@ -90,35 +91,40 @@ std::string App::MinutesToHour(std::size_t Minutes) {
 }
 
 void App::showProgramme() {
-    std::cout << "\033[33mProgramme\033[0m\n\n";
-    
+    struct Entry {
+        const Room* Salle;
+        const Event* Evt;
+    };
+    std::vector<Entry> Entries;
 
+    // récupération des event
     for (const auto& RoomPtr : m_Rooms) {
-        std::cout << "+---------------------------------------+""\n";
-        std::cout << "Salle : " << RoomPtr->GetName() << " (" << RoomPtr->GetCapacity() << " places)\n";
-        std::cout << "\n";
-
         for (const auto& EventPtr : RoomPtr->GetEvents()) {
-            std::cout << "+-------------------------------+""\n";
-            std::cout << "\t" << EventPtr->GetDate();
-            std::cout << "\tHeure : " << MinutesToHour(EventPtr->GetStartTime()) << "\n"; 
-
-            std::cout << "  [" << EventPtr->GetType() << "] " ;
-            std::cout << EventPtr->GetName();
-            std::cout << "\t Siege : " << EventPtr->GetBookingCount()
-                      << " / " << EventPtr->GetNbSeats() << "\n";
-            std::cout << "\t" << EventPtr->GetDuration() << " min\n";
-            
-
-            std::cout << "\tPrix : " << EventPtr->GetPrice() << " EUR\n";
-            std::cout << "\n";
+            Entries.push_back({RoomPtr.get(), EventPtr.get()});
         }
-        std::cout << "+-------------------------------+""\n";
-        std::cout << "\n";
-        
     }
-    std::cout << "+---------------------------------------+""\n";
+
+    // tri
+    std::sort(Entries.begin(), Entries.end(), [](const Entry& A, const Entry& B) {
+        if (A.Evt->GetDate() != B.Evt->GetDate()) {
+            return A.Evt->GetDate() < B.Evt->GetDate();
+        }
+        return A.Evt->GetStartTime() < B.Evt->GetStartTime();
+    });
+
+    // Afficahge (manque les couleurs)
+    std::cout << "Programme\n\n";
+    for (const auto& E : Entries) {
+        std::cout << E.Evt->GetDate() << " " << MinutesToHour(E.Evt->GetStartTime())
+                  << "   " << E.Salle->GetName() << "\n";
+        std::cout << "  [" << E.Evt->GetType() << "] " << E.Evt->GetName() << "\n";
+        std::cout << "  Duree : " << MinutesToHour(E.Evt->GetDuration()) << "\n";
+        std::cout << "  Prix : " << E.Evt->GetPrice() << " EUR\n";
+        std::cout << "  Places : " << E.Evt->GetBookingCount()
+                  << " / " << E.Evt->GetNbSeats() << "\n\n";
+    }
 }
+
 
 
 
