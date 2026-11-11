@@ -30,7 +30,6 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 	std::getline(ss, SellableSeats, ';');
 
     CheckTextField(RoomName, "RoomName");
-    CheckTextField(EventName, "EventName");
     size_t SizeTStartTime = ConvertToSizeT(StartTime, "StartTime");
     size_t SizeTDurationMinutes = ConvertToSizeT(DurationMinutes, "DurationMinutes");
     size_t SizeTSellableSeats = ConvertToSizeT(SellableSeats, "SellableSeats");
@@ -59,7 +58,6 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
         std::getline(ss, MusicGenre, ';');
         std::getline(ss, SoundCheckStart, ';');
         std::getline(ss, SoundCheckDuration, ';');
-        CheckTextField(MusicGenre, "MusicGenre");
         size_t SizeTSoundCheckStart = ConvertToSizeT(SoundCheckStart, "SoundCheckStart");
         size_t SizeTSoundCheckDuration = ConvertToSizeT(SoundCheckDuration, "SoundCheckDuration");
 
@@ -140,10 +138,14 @@ void Data::load(App& app) {
             if (tag == "ROOM") {
                 std::string name; std::getline(ss, name, ';');
                 CheckTextField(name, "RoomName");
-                int capacity; ss >> capacity;
-                tmp_rooms[name] = std::make_unique<Room>(name, capacity);
+                std::string Capacity; std::getline(ss, Capacity, ';');
+                tmp_rooms[name] = std::make_unique<Room>(name, ConvertToSizeT(Capacity, "Capacity"));
             } else if (tag == "EVENT") {
                 auto [EventName, RoomName, EventObj] = MakeEvent(ss);
+                // Bookings find their event by name, so two events cannot share a name
+                if (tmp_events.find(EventName) != tmp_events.end()) {
+                    throw InvalideArg{"event name already used [" + EventName + "]"};
+                }
                 tmp_events[EventName] = std::make_pair(RoomName, std::move(EventObj));
             } else if (tag == "BOOKING") {
                 std::string FirstName; std::getline(ss, FirstName, ';');
@@ -180,7 +182,11 @@ void Data::load(App& app) {
             std::cerr << "[Error] unknown room: " << Value.first << "\n";
             continue;
         }
-        RoomFind->second->RegisterEvent(std::move(Value.second));
+        try {
+            RoomFind->second->RegisterEvent(std::move(Value.second));
+        } catch (const InvalideArg& Error) {
+            std::cerr << "[Error] " << Error.what() << "\n";
+        }
     }
     
     for (auto& [Key, Value] : tmp_rooms) {
