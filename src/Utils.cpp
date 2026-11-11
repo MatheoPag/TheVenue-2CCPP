@@ -2,6 +2,61 @@
 #include "Utils.hpp"
 #include "CustomError.hpp"
 
+std::size_t ConvertToSizeT(const std::string& Value, const std::string& FieldName) {
+    // 9 digits always fit in an int, so std::stoi can never overflow
+    const std::size_t MaxDigits = 9;
+    const std::string ErrorMessage = FieldName + " is not a valid number [" + Value + "]";
+
+    if (Value.empty() || Value.size() > MaxDigits) {
+        throw InvalideArg{ErrorMessage};
+    }
+    // refuse "-50", "120min", "dix-neuf"
+    for (const char Character : Value) {
+        if (Character < '0' || Character > '9') {
+            throw InvalideArg{ErrorMessage};
+        }
+    }
+    return static_cast<std::size_t>(std::stoi(Value));
+}
+
+double ConvertToPrice(const std::string& Value, const std::string& FieldName) {
+    // 9 digits always fit in a double without losing precision
+    const std::size_t MaxDigits = 9;
+    // The save file writes prices with 2 decimals: a third one would not be read back as it was
+    const std::size_t MaxDecimals = 2;
+    const std::string ErrorMessage = FieldName + " is not a valid price [" + Value + "]";
+
+    const std::size_t DotPosition = Value.find('.');
+    const bool HasDecimals = DotPosition != std::string::npos;
+    const std::string IntegerPart = Value.substr(0, DotPosition);
+    const std::string DecimalPart = HasDecimals ? Value.substr(DotPosition + 1) : std::string{};
+
+    if (IntegerPart.empty() || IntegerPart.size() > MaxDigits) {
+        throw InvalideArg{ErrorMessage};
+    }
+    if (HasDecimals && (DecimalPart.empty() || DecimalPart.size() > MaxDecimals)) {
+        throw InvalideArg{ErrorMessage};
+    }
+    // Checking the characters first refuses "-5", "15euros", "nan", "inf" and "1e3",
+    // that std::stod alone would accept
+    for (const char Character : IntegerPart + DecimalPart) {
+        if (Character < '0' || Character > '9') {
+            throw InvalideArg{ErrorMessage};
+        }
+    }
+    return std::stod(Value);
+}
+
+void CheckTextField(const std::string& Value, const std::string& FieldName) {
+    if (Value.find_first_not_of(" \t") == std::string::npos) {
+        throw InvalideArg{FieldName + " must not be empty"};
+    }
+    // ';' is the field separator of the save file
+    if (Value.find(';') != std::string::npos) {
+        throw InvalideArg{FieldName + " must not contain ';' [" + Value + "]"};
+    }
+}
+
 int ConvertInputToInt(const std::string &Input, const int &MaxRange) {
     int IntChoice = 0;
     try {
