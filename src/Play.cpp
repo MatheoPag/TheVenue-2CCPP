@@ -1,4 +1,5 @@
 #include "Play.hpp"
+#include "CustomError.hpp"
 #include "Utils.hpp"
 #include <iostream>
 
@@ -6,7 +7,23 @@ Play::Play(const std::string& Name, const std::string& EventDate, std::size_t Du
            double Price, std::size_t StartTime, std::size_t NbSeats,
            std::size_t IntervalAfterAct, std::size_t IntervalDuration, std::size_t ActCount)
     : Event{Name, EventDate, Duration, Price, StartTime, NbSeats},
-      m_IntervalAfterAct{IntervalAfterAct}, m_IntervalDuration{IntervalDuration}, m_ActCount{ActCount} {}
+      m_IntervalAfterAct{IntervalAfterAct}, m_IntervalDuration{IntervalDuration}, m_ActCount{ActCount} {
+    if (ActCount == 0) {
+        throw InvalideArg{"ActCount must be greater than 0"};
+    }
+    // IntervalAfterAct = 0 means no interval, and there is never an interval after the last act
+    if (IntervalAfterAct >= ActCount) {
+        throw InvalideArg{"IntervalAfterAct must be lower than ActCount [IntervalAfterAct "
+                          + std::to_string(IntervalAfterAct) + ", ActCount " + std::to_string(ActCount) + "]"};
+    }
+    if (IntervalAfterAct == 0 && IntervalDuration != 0) {
+        throw InvalideArg{"IntervalDuration must be 0 when there is no interval"};
+    }
+    // The interval is part of the duration of the play
+    if (IntervalDuration >= Duration) {
+        throw InvalideArg{"IntervalDuration must be lower than Duration"};
+    }
+}
 
 // TODO: placeholder bodies, the real logic comes later
 bool Play::validate() const { return false; }

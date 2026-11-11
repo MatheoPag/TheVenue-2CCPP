@@ -3,16 +3,19 @@
 #include <tuple>
 #include "Room.hpp"
 #include "Utils.hpp"
+#include "CustomError.hpp"
 
 std::pair<std::string, int> RoomForm() {
     std::string RoomName;
     while (RoomName.empty()) {
         std::cout << "Quel est le nom de votre salle ? : ";
         std::cin >> RoomName;
-        if (RoomName.find(';') != std::string::npos) {
-            std::cerr << "[Error] The name must not contain ';'.\n";
+        try {
+            CheckTextField(RoomName, "RoomName");
+        } catch (const InvalideArg& Error) {
+            std::cerr << "[Error] " << Error.what() << "\n";
             RoomName.clear();
-        } 
+        }
     };
     int Capacity = 0;
     while (Capacity == 0) {
@@ -25,7 +28,7 @@ std::pair<std::string, int> RoomForm() {
     return std::make_pair(RoomName, Capacity);
 }
 
-Room::Room(std::string name, int capacity) : m_Name{name}, m_Capacity{capacity} {}
+Room::Room(std::string name, std::size_t capacity) : m_Name{name}, m_Capacity{capacity} {}
 
 void Room::Describe() const {
     std::cout << "\tRoom [" << m_Name << "] have [" << m_Capacity 
@@ -47,6 +50,23 @@ const std::vector<std::unique_ptr<Event>>& Room::GetEvents() const {
 
 
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
+    if (!NewEvent) {
+        throw InvalideArg{"no event to register in room [" + m_Name + "]"};
+    }
+    if (NewEvent->GetNbSeats() > m_Capacity) {
+        throw InvalideArg{"event [" + NewEvent->GetName() + "] has " + std::to_string(NewEvent->GetNbSeats())
+                          + " seats but room [" + m_Name + "] has only " + std::to_string(m_Capacity)};
+    }
+    for (const std::unique_ptr<Event>& OtherEvent : m_Events) {
+        const bool SameDate = OtherEvent->GetDate() == NewEvent->GetDate();
+        // Two time ranges overlap when each one starts before the other one ends
+        const bool Overlap = NewEvent->GetOccupiedStart() < OtherEvent->GetOccupiedEnd()
+                             && OtherEvent->GetOccupiedStart() < NewEvent->GetOccupiedEnd();
+        if (SameDate && Overlap) {
+            throw InvalideArg{"event [" + NewEvent->GetName() + "] overlaps with [" + OtherEvent->GetName()
+                              + "] in room [" + m_Name + "] on " + NewEvent->GetDate()};
+        }
+    }
     m_Events.push_back(std::move(NewEvent));
 }
 

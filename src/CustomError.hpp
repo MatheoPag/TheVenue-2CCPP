@@ -1,4 +1,7 @@
-#include <iostream>
+#pragma once
+
+#include <stdexcept>
+#include <string>
 
 class UnknownTypeError : public std::runtime_error {
 public:

@@ -23,6 +23,10 @@ class Event {
         virtual std::string GetExtraRawInfos() const = 0;
         
     public:
+        // Minute from which the room is busy: a kind with a set-up time (sound check...) overrides it
+        virtual std::size_t GetOccupiedStart() const;
+        // Minute at which the room is free again
+        std::size_t GetOccupiedEnd() const;
         void eventDisplay() const;
         std::size_t GetDuration() const;
         const std::string& GetName() const;

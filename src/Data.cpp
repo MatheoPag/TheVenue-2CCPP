@@ -13,20 +13,7 @@
 #include "Booking.hpp"
 #include "Data.hpp"
 #include "CustomError.hpp"
-
-size_t ConvertToSizeT(const std::string& Value, const std::string& FieldName) {
-    // max 9 number
-    if (Value.size() == 0 || Value.size() > 9) {
-        throw InvalideArg{FieldName + " is not a valid number [" + Value + "]"};
-    }
-    // refuse "-50", "120min", "dix-neuf"
-    for (std::size_t i = 0; i < Value.size(); i++) {
-        if (Value[i] < '0' || Value[i] > '9') {
-            throw InvalideArg{FieldName + " is not a valid number [" + Value + "]"};
-        }
-    }
-    return static_cast<size_t>(std::stoi(Value));
-}
+#include "Utils.hpp"
 
 std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istream& ss) {
     std::tuple<std::string, std::string, std::unique_ptr<Event>> tmp_event;
@@ -42,10 +29,11 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 	std::getline(ss, Price, ';');
 	std::getline(ss, SellableSeats, ';');
 
+    CheckTextField(RoomName, "RoomName");
     size_t SizeTStartTime = ConvertToSizeT(StartTime, "StartTime");
     size_t SizeTDurationMinutes = ConvertToSizeT(DurationMinutes, "DurationMinutes");
     size_t SizeTSellableSeats = ConvertToSizeT(SellableSeats, "SellableSeats");
-    float FloatPrice = std::stof(Price);
+    double DoublePrice = ConvertToPrice(Price, "Price");
 
     if (Type == "PLAY") {
         std::string ActCount, IntervalAfterAct, IntervalDuration;
@@ -58,7 +46,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Play>(
-                EventName, Date, SizeTDurationMinutes, FloatPrice,
+                EventName, Date, SizeTDurationMinutes, DoublePrice,
                 SizeTStartTime, SizeTSellableSeats, 
                 SizeTIntervalAfterAct, SizeTIntervalDuration, SizeTActCount
             )
@@ -75,7 +63,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Concert>(
-                EventName, Date, SizeTDurationMinutes, FloatPrice,
+                EventName, Date, SizeTDurationMinutes, DoublePrice,
                 SizeTStartTime, SizeTSellableSeats, 
                 MusicGenre, SizeTSoundCheckStart, SizeTSoundCheckDuration
             )
@@ -88,7 +76,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
 
         tmp_event = {
             EventName, RoomName, std::make_unique<Screening>(
-                EventName, Date, SizeTDurationMinutes, FloatPrice,
+                EventName, Date, SizeTDurationMinutes, DoublePrice,
                 SizeTStartTime, SizeTSellableSeats, 
                 SizeTAgeRating)
             };
@@ -149,15 +137,23 @@ void Data::load(App& app) {
             std::getline(ss, tag, ';');
             if (tag == "ROOM") {
                 std::string name; std::getline(ss, name, ';');
-                int capacity; ss >> capacity;
-                tmp_rooms[name] = std::make_unique<Room>(name, capacity);
+                CheckTextField(name, "RoomName");
+                std::string Capacity; std::getline(ss, Capacity, ';');
+                tmp_rooms[name] = std::make_unique<Room>(name, ConvertToSizeT(Capacity, "Capacity"));
             } else if (tag == "EVENT") {
                 auto [EventName, RoomName, EventObj] = MakeEvent(ss);
+                // Bookings find their event by name, so two events cannot share a name
+                if (tmp_events.find(EventName) != tmp_events.end()) {
+                    throw InvalideArg{"event name already used [" + EventName + "]"};
+                }
                 tmp_events[EventName] = std::make_pair(RoomName, std::move(EventObj));
             } else if (tag == "BOOKING") {
                 std::string FirstName; std::getline(ss, FirstName, ';');
                 std::string LastName; std::getline(ss, LastName, ';');
                 std::string EventName; std::getline(ss, EventName, ';');
+                CheckTextField(FirstName, "FirstName");
+                CheckTextField(LastName, "LastName");
+                CheckTextField(EventName, "EventName");
                 tmp_bookings.push_back(std::make_pair(EventName, std::make_unique<Booking>(FirstName, LastName)));
             } else {
                 throw UnknownTypeError{"unknown item type: " + tag};
@@ -186,7 +182,11 @@ void Data::load(App& app) {
             std::cerr << "[Error] unknown room: " << Value.first << "\n";
             continue;
         }
-        RoomFind->second->RegisterEvent(std::move(Value.second));
+        try {
+            RoomFind->second->RegisterEvent(std::move(Value.second));
+        } catch (const InvalideArg& Error) {
+            std::cerr << "[Error] " << Error.what() << "\n";
+        }
     }
     
     for (auto& [Key, Value] : tmp_rooms) {
