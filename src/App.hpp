@@ -33,5 +33,5 @@ public:
     void AddRoom(std::unique_ptr<Room> NewRoom);
     void Describe() const;
     const std::vector<std::unique_ptr<Room>>& GetRooms() const;
-    std::string MinutesToHour(std::size_t Minutes);
+
 };

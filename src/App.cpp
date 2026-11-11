@@ -76,19 +76,7 @@ void App::showMenu() {
     }
 }
 
-std::string App::MinutesToHour(std::size_t Minutes) {
-    std::size_t Heures = Minutes / 60;
-    std::size_t Min = Minutes % 60;
 
-    std::string Result = std::to_string(Heures) + "h";
-
-    if (Min < 10) {
-        Result += "0";
-    }
-    Result += std::to_string(Min);
-
-    return Result;
-}
 
 void App::showProgramme() {
     struct Entry {
