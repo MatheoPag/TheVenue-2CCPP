@@ -1,4 +1,5 @@
 #include "Play.hpp"
+#include "Utils.hpp"
 #include <iostream>
 
 Play::Play(const std::string& Name, const std::string& EventDate, std::size_t Duration,
@@ -33,3 +34,6 @@ void Play::playDisplay() const {
               << m_IntervalAfterAct << "\n";
 }
 
+std::string Play::GetDetail() const{
+    return std::to_string(m_ActCount) + " Acte " + ", Entracte après l'acte " + std::to_string(m_IntervalAfterAct)  + " pendant " + std::to_string(m_IntervalDuration)+ "min" ;
+};

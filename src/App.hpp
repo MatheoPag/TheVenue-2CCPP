@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 #include <iostream>
+#include <tuple>
 
 #include "Booking.hpp"
 #include "Event.hpp"
@@ -23,7 +24,7 @@ public:
     void Display();
     void logoAffichage();
     void showMenu();
-    void showProgramme();
+    std::vector<std::pair<Room*,Event*>> showProgramme(bool);
     void bookSeats();
     void adminMenu();
     void manageRooms();
@@ -33,5 +34,5 @@ public:
     void AddRoom(std::unique_ptr<Room> NewRoom);
     void Describe() const;
     const std::vector<std::unique_ptr<Room>>& GetRooms() const;
-
+    std::vector<std::pair<Room*,Event*>> GetAndSortEvent(bool Filtred);
 };

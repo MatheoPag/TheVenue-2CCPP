@@ -42,4 +42,7 @@ class Event {
         virtual void display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
+
+        // full
+        virtual std::string GetDetail() const = 0;
 };

@@ -2,9 +2,13 @@
 #include "CustomError.hpp"
 #include "Utils.hpp"
 #include <algorithm>
+#include <vector>
+#include <tuple>
+#include <memory>
+#include <iostream>
 
 void App::logoAffichage(){
-        std::cout << "+-------------------------------------------------------------------------------------+""\n";
+        std::cout << "+-------------------------------------------------------------------------------+""\n";
         std::cout << "\n";
     std::cout << "+-------------+  +---+    +---+   +----------+""\n";
     std::cout << "|             |  |   |    |   |   |          |""\n";
@@ -16,17 +20,17 @@ void App::logoAffichage(){
     std::cout << "     |   |       |   |    |   |   |          |""\n";
     std::cout << "     +---+       +---+    +---+   +----------+""\n";
         std::cout << "\n";
-    std::cout << "+---+           +---+   +--------+    +----+     +--+   +--+    +--+  +--------+""\n";
-    std::cout << " \\  \\           /  /    |        |    |     \\    |  |   |  |    |  |  |        |""\n";
-    std::cout << "  |  |         |  |     |  ------+    |  |\\  |   |  |   |  |    |  |  |  ------+""\n";
-    std::cout << "   \\  \\       /  /      |  |          |  | |  \\  |  |   |  |    |  |  |  |""\n";
-    std::cout << "    |  |     |  |       |  [===]      |  |  \\  \\ |  |   |  |    |  |  |  [===]  ""\n";
-    std::cout << "     \\  \\   /  /        |  |          |  |   |  ||  |   |  |    |  |  |  |""\n";
-    std::cout << "      |  +-+  |         |  ------+    |  |    \\  |  |   |  +----+  |  |  ------+""\n";
-    std::cout << "       \\     /          |        |    |  |     \\    |   |          |  |        |""\n";
-    std::cout << "        +---+           +--------+    +--+      +---+   +----------+  +--------+""\n";
+    std::cout << "+--+       +--+   +--------+    +----+     +--+   +--+    +--+  +--------+""\n";
+    std::cout << "|  |       |  |   |        |    |     \\    |  |   |  |    |  |  |        |""\n";
+    std::cout << " \\  \\      /  /   |  ------+    |  |\\  |   |  |   |  |    |  |  |  ------+""\n";
+    std::cout << "  |  |    |  |    |  |          |  | |  \\  |  |   |  |    |  |  |  |""\n";
+    std::cout << "  |  |    |  |    |  [===]      |  |  \\  \\ |  |   |  |    |  |  |  [===]  ""\n";
+    std::cout << "  \\  \\   /  /     |  |          |  |   |  ||  |   |  |    |  |  |  |""\n";
+    std::cout << "   |  +-+  |      |  ------+    |  |    \\  |  |   |  +----+  |  |  ------+""\n";
+    std::cout << "    \\     /       |        |    |  |     \\    |   |          |  |        |""\n";
+    std::cout << "     +---+        +--------+    +--+      +---+   +----------+  +--------+""\n";
         std::cout << "\n";
-        std::cout << "+-------------------------------------------------------------------------------------+""\n";
+        std::cout << "+-------------------------------------------------------------------------------+""\n";
 
         std::cout << "\n";
     std::cout << "\t\t\t\t\033[33mBienvenue sur THE VENUS.\033[0m \n";
@@ -59,7 +63,7 @@ void App::showMenu() {
 
     switch (IntChoice) {
         case 1:
-            this->showProgramme();
+            this->showProgramme(true);
             break;
         case 2 :
             this->bookSeats();
@@ -76,55 +80,92 @@ void App::showMenu() {
     }
 }
 
-
-
-void App::showProgramme() {
-    struct Entry {
-        const Room* Salle;
-        const Event* Evt;
-    };
-    std::vector<Entry> Entries;
+std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
+    std::vector<std::pair<Room*,Event*>> Entries;
 
     // récupération des event
     for (const auto& RoomPtr : m_Rooms) {
         for (const auto& EventPtr : RoomPtr->GetEvents()) {
-            Entries.push_back({RoomPtr.get(), EventPtr.get()});
+            Entries.push_back(std::make_pair(RoomPtr.get(),EventPtr.get()));
         }
     }
 
     // tri
-    std::sort(Entries.begin(), Entries.end(), [](const Entry& A, const Entry& B) {
-        if (A.Evt->GetDate() != B.Evt->GetDate()) {
-            return A.Evt->GetDate() < B.Evt->GetDate();
+    std::sort(Entries.begin(), Entries.end(), [](const std::pair<Room*, Event*>& A, 
+                                                 const std::pair<Room*, Event*>& B) {
+        if (A.second->GetDate() != B.second->GetDate()) {
+            return A.second->GetDate() < B.second->GetDate();
         }
-        return A.Evt->GetStartTime() < B.Evt->GetStartTime();
+        return A.second->GetStartTime() < B.second->GetStartTime();
     });
+    // [TODO] si parametre activer, garder que les non pleins.
+    if (Filtred) {
+        Entries.erase(
+            std::remove_if(Entries.begin(), Entries.end(),
+                [](const std::pair<Room*, Event*>& A) {
+                    return A.second->GetBookingCount() >= A.second->GetNbSeats();
+                }),
+            Entries.end());
+    }
+    return Entries;
+};
+
+
+
+std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
+    std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(!detailed);
+
+    // [TODO] -> si parametre activer, afficher detailler ou non. (pour reservation ou non.) moitier CHECK 
+        // si non détailler -> Index en first de la ligne
 
     // Afficahge (manque les couleurs)
-    std::cout << "Programme\n\n";
-    for (const auto& E : Entries) {
-        std::cout << E.Evt->GetDate() << " " << MinutesToHour(E.Evt->GetStartTime())
-                  << "   " << E.Salle->GetName() << "\n";
-        std::cout << "  [" << E.Evt->GetType() << "] " << E.Evt->GetName() << "\n";
-        std::cout << "  Duree : " << MinutesToHour(E.Evt->GetDuration()) << "\n";
-        std::cout << "  Prix : " << E.Evt->GetPrice() << " EUR\n";
-        std::cout << "  Places : " << E.Evt->GetBookingCount()
-                  << " / " << E.Evt->GetNbSeats() << "\n\n";
+    std::cout << "\033[33mProgramme\033[0m\n\n";
+    for (size_t i=0; i < Entries.size(); i++) {
+        const std::pair<Room*,Event*> E = Entries[i];
+        // [TODO] -> Selon type, afficher une ligne differente -> CHECK
+            if (detailed == false){
+                std::cout << "\033[33m" << i << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
+                          << " | Places : " << E.second->GetBookingCount() 
+                          << " / " << E.second->GetNbSeats() << "\n";
+                std::cout << "  " << E.second->GetName() << " | Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
+                std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m\n\n";;
+            }
+        else {
+            std::cout <<"\033[36m" << E.second->GetDate() << "\033[0m  " << MinutesToHour(E.second->GetStartTime())
+                    << "     " << E.first->GetName() << "\n";
+            std::cout << "  [" << E.second->GetType() << "] " << E.second->GetName() << "\n";
+            std::cout << "  " <<E.second->GetDetail() << "\n";
+            std::cout << "  Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
+            std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m \n";
+            std::cout << "  Places : " << E.second->GetBookingCount()
+                    << " / " << E.second->GetNbSeats() << "\n\n";
+        }
     }
+    return Entries;
 }
 
-
-
-
-
 void App::bookSeats() {
-    std::cout << "Réserver une place - " << "X" << " événement du " << "A" << " au " << "B" << "\n";
-    std::cout << "[Liste des événements]" << "\n";
-    std::cout << "Choisissez un événement : " << "\n";
+    std::vector<std::pair<Room*,Event*>> programmeList = this->showProgramme(false);
+    std::string Choice = "0";
+    while (Choice != "y" || "n" ) {
+        std::cout << "Voulez vous réserver ? (y ou n) : ";
+        std::cin >> Choice;
+        if (Choice == "n"){
+            return ;
+        }
+        if (Choice == "y"){
+            std::pair<std::string, std::string> Booking_result = BookingForm(programmeList);
+            return;
+        } 
+        else {
+            std::cerr << "[Error] The name must contain 'y or n'.\n";
+        }
+    };
 }
 
 void App::adminMenu() {
     std::cout << "\033[33mMenu ADMIN\033[0m" << "\n";
+
 }
 
 void App::manageRooms() {

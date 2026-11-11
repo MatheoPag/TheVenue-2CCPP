@@ -1,7 +1,8 @@
 #pragma once
-
 #include <string>
-
+#include <vector>
+class Room;
+class Event;
 class Booking
 {
 private:
@@ -13,3 +14,5 @@ public:
     void Describe() const;
     std::string GetRawInfos(const std::string& EventName) const;
 };
+
+std::pair<std::string, std::string> BookingForm(std::vector<std::pair<Room*,Event*>> programmeList);

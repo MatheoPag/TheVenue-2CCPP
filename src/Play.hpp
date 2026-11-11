@@ -26,4 +26,5 @@ public:
     std::string GetType() const;
     std::string GetExtraRawInfos() const;
     void playDisplay() const;
+    std::string GetDetail() const override;
 };
