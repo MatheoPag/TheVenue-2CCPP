@@ -1,5 +1,7 @@
 #include "Event.hpp"
-#include <sstream> 
+#include "Utils.hpp"
+#include "CustomError.hpp"
+#include <sstream>
 #include <iomanip>
 #include <iostream>
 #include <vector>
@@ -7,7 +9,33 @@
 Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
              double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
-      m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {}
+      m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
+  // Times are minutes since 00:00
+  const std::size_t MinutesPerDay = 1440;
+
+  CheckTextField(Name, "EventName");
+  CheckDate(EventDate, "Date");
+  if (StartTime >= MinutesPerDay) {
+    throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(StartTime) + "]"};
+  }
+  if (Duration <= 0) {
+    throw InvalideArg{"Duration must be greater than 0"};
+  }
+  // Room::RegisterEvent only compares events of the same date, so an event must end before midnight
+  if (StartTime + Duration > MinutesPerDay) {
+    throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(StartTime)
+                      + " + Duration " + std::to_string(Duration) + "]"};
+  }
+  if (NbSeats <= 0) {
+    throw InvalideArg{"SellableSeats must be greater than 0"};
+  }
+}
+
+const std::string& Event::GetName() const { return m_Name; }
+
+const std::string& Event::GetDate() const { return m_Date; }
+
+std::size_t Event::GetNbSeats() const { return m_NbSeats; }
 
 std::size_t Event::GetOccupiedStart() const { return m_StartTime; }
 

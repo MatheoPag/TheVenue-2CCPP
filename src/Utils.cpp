@@ -57,6 +57,39 @@ void CheckTextField(const std::string& Value, const std::string& FieldName) {
     }
 }
 
+void CheckDate(const std::string& Value, const std::string& FieldName) {
+    const std::string ErrorMessage = FieldName + " is not a valid date YYYY-MM-DD [" + Value + "]";
+
+    if (Value.size() != 10 || Value[4] != '-' || Value[7] != '-') {
+        throw InvalideArg{ErrorMessage};
+    }
+    for (std::size_t i = 0; i < Value.size(); i++) {
+        if (i != 4 && i != 7 && (Value[i] < '0' || Value[i] > '9')) {
+            throw InvalideArg{ErrorMessage};
+        }
+    }
+
+    const int Year = std::stoi(Value.substr(0, 4));
+    const int Month = std::stoi(Value.substr(5, 2));
+    const int Day = std::stoi(Value.substr(8, 2));
+    // Number of days in the month
+    int MaxDay = 31;
+    if (Month == 4 || Month == 6 || Month == 9 || Month == 11) {
+        MaxDay = 30;
+    } else if (Month == 2) {
+        // Leap year: every 4 years, except every 100 years, except every 400 years
+        if ((Year % 4 == 0 && Year % 100 != 0) || Year % 400 == 0) {
+            MaxDay = 29;
+        } else {
+            MaxDay = 28;
+        }
+    }
+
+    if (Month < 1 || Month > 12 || Day < 1 || Day > MaxDay) {
+        throw InvalideArg{ErrorMessage};
+    }
+}
+
 int ConvertInputToInt(const std::string &Input, const int &MaxRange) {
     int IntChoice = 0;
     try {

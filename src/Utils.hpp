@@ -14,3 +14,6 @@ double ConvertToPrice(const std::string& Value, const std::string& FieldName);
 
 // Throws InvalideArg if the field is blank or contains ';'
 void CheckTextField(const std::string& Value, const std::string& FieldName);
+
+// Throws InvalideArg if the date is not a real date written YYYY-MM-DD
+void CheckDate(const std::string& Value, const std::string& FieldName);
