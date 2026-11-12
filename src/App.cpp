@@ -160,6 +160,7 @@ void App::bookSeats() {
             }
             if (Choice == "y"){
                 std::pair<std::string, std::string> Booking_result = BookingForm(programmeList);
+                return;
             } 
             else {
                 std::cerr << "[Error] The name must contain 'y or n'.\n";
