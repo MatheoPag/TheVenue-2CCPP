@@ -173,7 +173,11 @@ void Data::load(App& app) {
             std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
             continue;
         }
-        EventIt->second.second->RegisterBooking(std::move(tmp_booking));
+        if (EventIt->second.second->GetBookingCount() < EventIt->second.second->GetNbSeats()) {
+            EventIt->second.second->RegisterBooking(std::move(tmp_booking));
+        } else {
+            std::cerr << "[Error] Too much booking on [" << tmp_event_name << "]. Skiped\n";
+        }
     }
 
     for (auto& [Key, Value] : tmp_events) {
