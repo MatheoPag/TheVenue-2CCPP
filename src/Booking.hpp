@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <tuple>
 class Room;
 class Event;
 class Booking
@@ -15,4 +16,4 @@ public:
     std::string GetRawInfos(const std::string& EventName) const;
 };
 
-std::pair<std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& programmeList);
+std::tuple<int, std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& programmeList);
