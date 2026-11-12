@@ -21,7 +21,7 @@ public:
     std::vector<std::string> getParameters() const override;
     bool setParameter(const std::string& name, const std::string& value) override;
     void display() const override;
-    std::string GetType() const;
-    std::string GetExtraRawInfos() const;
-    std::string GetDetail() const;
+    std::string GetType() const override;
+    std::string GetExtraRawInfos() const override;
+    std::string GetDetail() const override;
 };

@@ -14,7 +14,7 @@ std::string Booking::GetRawInfos(const std::string& EventName) const {
     return "BOOKING;" + m_FirstName + ";" + m_LastName + ";" + EventName + "\n";
 }
 
-std::pair<std::string, std::string> BookingForm(std::vector<std::pair<Room*,Event*>> programmeList) {
+std::pair<std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& programmeList) {
     int EventIndex = 0;
     while (EventIndex == 0) {
         std::cout << "Quel événement voulez-vous réserver ? ";

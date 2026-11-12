@@ -15,4 +15,4 @@ public:
     std::string GetRawInfos(const std::string& EventName) const;
 };
 
-std::pair<std::string, std::string> BookingForm(std::vector<std::pair<Room*,Event*>> programmeList);
+std::pair<std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& programmeList);

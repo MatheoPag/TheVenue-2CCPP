@@ -85,7 +85,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
     throw UnknownTypeError{"unknown item type: " + Type};
 }
 
-Data::Data(std::string filepath) : m_Filepath{filepath} {
+Data::Data(const std::string& filepath) : m_Filepath{filepath} {
     
 }
 
