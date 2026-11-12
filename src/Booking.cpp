@@ -4,7 +4,7 @@
 
 
 Booking::Booking(const std::string &firstname, const std::string &lastname) 
-    : m_FirstName{firstname}, m_LastName{lastname} {}
+    : m_FirstName{firstname}, m_LastName{lastname} {};
 
 const std::string Booking::GetName() const {return m_FirstName + " " + m_LastName;}
 
@@ -42,6 +42,5 @@ std::tuple<int, std::string, std::string> BookingForm(const std::vector<std::pai
             LastName.clear();
         }
     }
-    std::cout << "\n""Réserver avec succès :) \n\n";
     return {EventIndex, FirstName, LastName};
 }
