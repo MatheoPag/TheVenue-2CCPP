@@ -102,7 +102,6 @@ std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
         }
         return A.second->GetStartTime() < B.second->GetStartTime();
     });
-    // [TODO] si parametre activer, garder que les non pleins.
     if (Filtred) {
         Entries.erase(
             std::remove_if(Entries.begin(), Entries.end(),
@@ -119,14 +118,10 @@ std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
 std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
     std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(!detailed);
 
-    // [TODO] -> si parametre activer, afficher detailler ou non. (pour reservation ou non.) moitier CHECK 
-        // si non détailler -> Index en first de la ligne
-
     // Afficahge (manque les couleurs)
     std::cout << "\033[33mProgramme\033[0m\n\n";
     for (size_t i=0; i < Entries.size(); i++) {
         const std::pair<Room*,Event*> E = Entries[i];
-        // [TODO] -> Selon type, afficher une ligne differente -> CHECK
             if (detailed == false){
                 std::cout << "\033[33m" << i+1 << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
                         << " | Places : " << E.second->GetBookingCount() 
