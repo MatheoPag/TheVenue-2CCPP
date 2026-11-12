@@ -42,6 +42,12 @@ std::size_t Event::GetOccupiedStart() const { return m_StartTime; }
 std::size_t Event::GetOccupiedEnd() const { return m_StartTime + m_Duration; }
 
 void Event::RegisterBooking(std::unique_ptr<Booking> NewBooking) {
+  if (!NewBooking) {
+    throw BookingError{"no booking to register for event [" + m_Name + "]"};
+  }
+  if (GetBookingCount() >= GetNbSeats()) {
+    throw BookingError{"event [" + m_Name + "] is full"};
+  }
   m_Bookings.push_back(std::move(NewBooking));
 }
 
