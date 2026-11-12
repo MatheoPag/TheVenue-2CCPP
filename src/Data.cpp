@@ -14,6 +14,7 @@
 #include "Data.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
+#include "App.hpp"
 
 std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istream& ss) {
     std::tuple<std::string, std::string, std::unique_ptr<Event>> tmp_event;

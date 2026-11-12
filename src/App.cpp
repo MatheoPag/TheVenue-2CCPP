@@ -1,4 +1,5 @@
 #include "App.hpp"
+#include "Data.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
 #include <algorithm>
@@ -6,6 +7,16 @@
 #include <tuple>
 #include <memory>
 #include <iostream>
+
+App::App(Data& DataManager) : m_Data{DataManager} {}
+
+void App::SaveProgramme() {
+    m_Data.save(*this);
+}
+
+void App::LoadData() {
+    m_Data.load(*this);
+}
 
 void App::logoAffichage(){
         std::cout << "+-------------------------------------------------------------------------------+""\n";
@@ -160,12 +171,13 @@ void App::bookSeats() {
             }
             if (Choice == "y"){
                 int EventIndex;
-                std::string FirstName,LastName; 
+                std::string FirstName,LastName;
                 std::tie(EventIndex, FirstName, LastName) = BookingForm(programmeList);
                 try {
                     programmeList[EventIndex-1].second->RegisterBooking(std::make_unique<Booking>(Booking(FirstName, LastName)));
                     ClearScreen();
                     std::cout << "\n""Réserver avec succès :) \n\n";
+                    this->SaveProgramme();
                 } catch (const BookingError& Error) {
                     std::cerr << "[Error] " << Error.what() << "\n";
                 }
