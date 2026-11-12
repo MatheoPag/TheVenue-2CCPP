@@ -38,6 +38,7 @@ void App::logoAffichage(){
 
 void App::run() {
     this->Describe();
+    ClearScreen();
     this->logoAffichage();
     while (m_Running) {
         this->showMenu();
@@ -63,12 +64,15 @@ void App::showMenu() {
 
     switch (IntChoice) {
         case 1:
+            ClearScreen();
             this->showProgramme(true);
             break;
         case 2 :
+            ClearScreen();
             this->bookSeats();
             break;
         case 3 :
+            ClearScreen();
             this->adminMenu();
             break;
         case 4 :
@@ -124,7 +128,7 @@ std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
         const std::pair<Room*,Event*> E = Entries[i];
         // [TODO] -> Selon type, afficher une ligne differente -> CHECK
             if (detailed == false){
-                std::cout << "\033[33m" << i << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
+                std::cout << "\033[33m" << i+1 << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
                         << " | Places : " << E.second->GetBookingCount() 
                         << " / " << E.second->GetNbSeats() << "\n";
                 std::cout << "  " << E.second->GetName() << " | Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
@@ -152,17 +156,24 @@ void App::bookSeats() {
     std::vector<std::pair<Room*,Event*>> programmeList = this->showProgramme(false);
     if (programmeList.size() > 0) {
         std::string Choice = "0";
-        while (Choice != "y" || Choice != "n" ) {
+        while (Choice != "y" && Choice != "n" ) {
             std::cout << "Voulez vous réserver ? (y ou n) : ";
             std::cin >> Choice;
             if (Choice == "n"){
-                return ;
+                ClearScreen();
+                return;
             }
             if (Choice == "y"){
                 int EventIndex;
                 std::string FirstName,LastName; 
                 std::tie(EventIndex, FirstName, LastName) = BookingForm(programmeList);
-                programmeList[EventIndex].second->RegisterBooking(std::make_unique<Booking>(Booking(FirstName, LastName)));
+                try {
+                    programmeList[EventIndex-1].second->RegisterBooking(std::make_unique<Booking>(Booking(FirstName, LastName)));
+                    ClearScreen();
+                    std::cout << "\n""Réserver avec succès :) \n\n";
+                } catch (const BookingError& Error) {
+                    std::cerr << "[Error] " << Error.what() << "\n";
+                }
                 return;
             } 
             else {
