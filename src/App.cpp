@@ -125,8 +125,8 @@ std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
         // [TODO] -> Selon type, afficher une ligne differente -> CHECK
             if (detailed == false){
                 std::cout << "\033[33m" << i << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
-                          << " | Places : " << E.second->GetBookingCount() 
-                          << " / " << E.second->GetNbSeats() << "\n";
+                        << " | Places : " << E.second->GetBookingCount() 
+                        << " / " << E.second->GetNbSeats() << "\n";
                 std::cout << "  " << E.second->GetName() << " | Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
                 std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m\n\n";;
             }
@@ -159,7 +159,10 @@ void App::bookSeats() {
                 return ;
             }
             if (Choice == "y"){
-                std::pair<std::string, std::string> Booking_result = BookingForm(programmeList);
+                int EventIndex;
+                std::string FirstName,LastName; 
+                std::tie(EventIndex, FirstName, LastName) = BookingForm(programmeList);
+                programmeList[EventIndex].second->RegisterBooking(std::make_unique<Booking>(Booking(FirstName, LastName)));
                 return;
             } 
             else {
