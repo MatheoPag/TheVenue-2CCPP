@@ -18,7 +18,7 @@ Event::Event(const std::string& Name, const std::string& EventDate, std::size_t 
   if (StartTime >= MinutesPerDay) {
     throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(StartTime) + "]"};
   }
-  if (Duration <= 0) {
+  if (Duration == 0) {
     throw InvalideArg{"Duration must be greater than 0"};
   }
   // Room::RegisterEvent only compares events of the same date, so an event must end before midnight
@@ -26,7 +26,7 @@ Event::Event(const std::string& Name, const std::string& EventDate, std::size_t 
     throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(StartTime)
                       + " + Duration " + std::to_string(Duration) + "]"};
   }
-  if (NbSeats <= 0) {
+  if (NbSeats == 0) {
     throw InvalideArg{"SellableSeats must be greater than 0"};
   }
 }
@@ -53,21 +53,13 @@ void Event::Describe() const {
   }
 }
 
-const std::string& Event::GetName() const {
-  return m_Name; 
-}
-const std::string& Event::GetDate() const {
-  return m_Date; 
-}
 std::size_t Event::GetStartTime() const {
   return m_StartTime; 
 }
 double Event::GetPrice() const {
   return m_Price; 
 }
-std::size_t Event::GetNbSeats() const {
-  return m_NbSeats; 
-}
+
 std::size_t Event::GetBookingCount() const {
   return m_Bookings.size(); 
 }
