@@ -77,9 +77,9 @@ std::size_t Event::GetDuration() const {
 std::string Event::GetRawInfos(const std::string& RoomName) const {
   std::stringstream Line;
   Line << "EVENT;" << GetType() << ";" << RoomName << ";" << m_Name << ";" << m_Date << ";"
-       << m_StartTime << ";" << m_Duration << ";"
-       << std::fixed << std::setprecision(2) << m_Price << ";" << m_NbSeats
-       << GetExtraRawInfos() << "\n";
+        << m_StartTime << ";" << m_Duration << ";"
+        << std::fixed << std::setprecision(2) << m_Price << ";" << m_NbSeats
+        << GetExtraRawInfos() << "\n";
   for (const auto& BookingPtr : m_Bookings) {
     if (!BookingPtr) {
       continue;

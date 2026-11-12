@@ -208,10 +208,10 @@ bool Data::save(const App& app){
         }
 
         OutputFile << "# ROOM;Name;Capacity\n"
-                   << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
-                   << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
-                   << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
-                   << "# BOOKING;FirstName;LastName;EventName\n\n";
+                    << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
+                    << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
+                    << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
+                    << "# BOOKING;FirstName;LastName;EventName\n\n";
 
         for (const std::unique_ptr<Room>& Rooms : app.GetRooms()) {
             if (!Rooms) {
