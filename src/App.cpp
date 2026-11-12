@@ -72,7 +72,7 @@ void App::showMenu() {
             this->adminMenu();
             break;
         case 4 :
-            std::cout << "Au revoir !";
+            std::cout << "Au revoir !\n";
             m_Running = false;
             break;
         default:
@@ -92,7 +92,7 @@ std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
 
     // tri
     std::sort(Entries.begin(), Entries.end(), [](const std::pair<Room*, Event*>& A, 
-                                                 const std::pair<Room*, Event*>& B) {
+                                                const std::pair<Room*, Event*>& B) {
         if (A.second->GetDate() != B.second->GetDate()) {
             return A.second->GetDate() < B.second->GetDate();
         }
@@ -141,26 +141,31 @@ std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
                     << " / " << E.second->GetNbSeats() << "\n\n";
         }
     }
+
+    if (Entries.size() == 0){
+        std::cout << "Aucun événement prévu pour le moment...\n\n";
+    } 
     return Entries;
 }
 
 void App::bookSeats() {
     std::vector<std::pair<Room*,Event*>> programmeList = this->showProgramme(false);
-    std::string Choice = "0";
-    while (Choice != "y" || "n" ) {
-        std::cout << "Voulez vous réserver ? (y ou n) : ";
-        std::cin >> Choice;
-        if (Choice == "n"){
-            return ;
-        }
-        if (Choice == "y"){
-            std::pair<std::string, std::string> Booking_result = BookingForm(programmeList);
-            return;
-        } 
-        else {
-            std::cerr << "[Error] The name must contain 'y or n'.\n";
-        }
-    };
+    if (programmeList.size() > 0) {
+        std::string Choice = "0";
+        while (Choice != "y" || Choice != "n" ) {
+            std::cout << "Voulez vous réserver ? (y ou n) : ";
+            std::cin >> Choice;
+            if (Choice == "n"){
+                return ;
+            }
+            if (Choice == "y"){
+                std::pair<std::string, std::string> Booking_result = BookingForm(programmeList);
+            } 
+            else {
+                std::cerr << "[Error] The name must contain 'y or n'.\n";
+            }
+        };
+    }
 }
 
 void App::adminMenu() {
