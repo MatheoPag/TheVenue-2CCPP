@@ -9,6 +9,7 @@
 #include "Event.hpp"
 #include "Room.hpp"
 
+class Data;
 int ConvertInputToInt(const std::string& Input, const int& MaxRange);
 
 class App
@@ -18,8 +19,12 @@ private:
     std::vector<std::unique_ptr<Event>> m_Events;
     std::vector<Booking> m_Bookings;
     bool m_Running = true;
+    Data& m_Data;
 
 public:
+    explicit App(Data& DataManager);
+    void SaveProgramme();
+    void LoadData();
     void run();
     void Display();
     void logoAffichage();

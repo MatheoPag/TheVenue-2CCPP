@@ -25,3 +25,9 @@ public:
     explicit FileWriteError(const std::string& msg)
         : std::runtime_error{msg} {}
 };
+
+class BookingError : public std::runtime_error {
+public:
+    explicit BookingError(const std::string& msg)
+        : std::runtime_error{msg} {}
+};

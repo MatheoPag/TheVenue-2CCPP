@@ -1,7 +1,8 @@
 #pragma once
-#include "App.hpp"
 #include <iostream>
 #include <fstream>
+
+class App;
 
 class Data {
     private:

@@ -14,6 +14,7 @@
 #include "Data.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
+#include "App.hpp"
 
 std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istream& ss) {
     std::tuple<std::string, std::string, std::unique_ptr<Event>> tmp_event;
@@ -173,7 +174,11 @@ void Data::load(App& app) {
             std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
             continue;
         }
-        EventIt->second.second->RegisterBooking(std::move(tmp_booking));
+        try {
+            EventIt->second.second->RegisterBooking(std::move(tmp_booking));
+        } catch (const BookingError& Error) {
+            std::cerr << "[Error] " << Error.what() << ". Skiped\n";
+        }
     }
 
     for (auto& [Key, Value] : tmp_events) {
@@ -204,10 +209,10 @@ bool Data::save(const App& app){
         }
 
         OutputFile << "# ROOM;Name;Capacity\n"
-                   << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
-                   << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
-                   << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
-                   << "# BOOKING;FirstName;LastName;EventName\n\n";
+                    << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
+                    << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
+                    << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
+                    << "# BOOKING;FirstName;LastName;EventName\n\n";
 
         for (const std::unique_ptr<Room>& Rooms : app.GetRooms()) {
             if (!Rooms) {

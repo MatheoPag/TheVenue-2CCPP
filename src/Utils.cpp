@@ -138,3 +138,30 @@ std::string MinutesToHour(std::size_t Minutes) {
 
     return Result;
 }
+
+int GetTerminalHeight() {
+#ifdef _WIN32
+    CONSOLE_SCREEN_BUFFER_INFO csbi{};
+
+    if (!GetConsoleScreenBufferInfo(
+        GetStdHandle(STD_OUTPUT_HANDLE), &csbi
+    )) {
+        return -1;
+    }
+
+    return csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+#else
+    winsize w{};
+
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == -1) {
+        return -1;
+    }
+
+    return w.ws_row;
+#endif
+}
+
+void ClearScreen(){
+    std::cout << "\033[" << GetTerminalHeight() << "S\033[H" << std::flush;
+}
+

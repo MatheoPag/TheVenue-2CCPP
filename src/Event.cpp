@@ -7,7 +7,7 @@
 #include <vector>
 
 Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
-             double Price, std::size_t StartTime, std::size_t NbSeats)
+              double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
       m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
   // Times are minutes since 00:00
@@ -42,6 +42,12 @@ std::size_t Event::GetOccupiedStart() const { return m_StartTime; }
 std::size_t Event::GetOccupiedEnd() const { return m_StartTime + m_Duration; }
 
 void Event::RegisterBooking(std::unique_ptr<Booking> NewBooking) {
+  if (!NewBooking) {
+    throw BookingError{"no booking to register for event [" + m_Name + "]"};
+  }
+  if (GetBookingCount() >= GetNbSeats()) {
+    throw BookingError{"event [" + m_Name + "] is full"};
+  }
   m_Bookings.push_back(std::move(NewBooking));
 }
 
@@ -77,9 +83,9 @@ std::size_t Event::GetDuration() const {
 std::string Event::GetRawInfos(const std::string& RoomName) const {
   std::stringstream Line;
   Line << "EVENT;" << GetType() << ";" << RoomName << ";" << m_Name << ";" << m_Date << ";"
-       << m_StartTime << ";" << m_Duration << ";"
-       << std::fixed << std::setprecision(2) << m_Price << ";" << m_NbSeats
-       << GetExtraRawInfos() << "\n";
+        << m_StartTime << ";" << m_Duration << ";"
+        << std::fixed << std::setprecision(2) << m_Price << ";" << m_NbSeats
+        << GetExtraRawInfos() << "\n";
   for (const auto& BookingPtr : m_Bookings) {
     if (!BookingPtr) {
       continue;
