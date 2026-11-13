@@ -19,10 +19,12 @@ private:
     std::vector<std::unique_ptr<Event>> m_Events;
     std::vector<Booking> m_Bookings;
     bool m_Running = true;
+    bool m_RunningAdmin = true;
     Data& m_Data;
 
 public:
     explicit App(Data& DataManager);
+    void LoginAdmin();
     void SaveProgramme();
     void LoadData();
     void run();

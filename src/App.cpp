@@ -56,6 +56,24 @@ void App::run() {
     }
 }
 
+void App::LoginAdmin() {
+    std::string LoginMDP = "Soleil123"; // il est méga sécure mon mdp t'a vue 
+    std::string Login ;
+    // ici on fait le login
+    std::cout << "Veuillez rentré le mots de passe : " ;
+    std::cin >> Login;
+    if (LoginMDP == Login){
+        m_RunningAdmin = true;
+        while (m_RunningAdmin) {
+            this->adminMenu();
+        }
+    }
+    else{
+        std::cout << "Mot de passe invalide : \n\n\n";
+        return ;
+    }
+}
+
 void App::showMenu() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
@@ -84,7 +102,7 @@ void App::showMenu() {
             break;
         case 3 :
             ClearScreen();
-            this->adminMenu();
+            LoginAdmin();
             break;
         case 4 :
             std::cout << "Au revoir !\n";
@@ -191,7 +209,50 @@ void App::bookSeats() {
 }
 
 void App::adminMenu() {
-    std::cout << "\033[33mMenu ADMIN\033[0m" << "\n";
+    // ClearScreen();
+    std::cout << "\033[33mMenu ADMIN\033[0m" << "\n\n";
+
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m test1\n"
+    << "\t\033[36m2.\033[0m test2\n"
+    << "\t\033[36m3.\033[0m test3\n"
+    << "\t\033[36m4.\033[0m Quitter le mode Administrateur\n"
+    << "\n";
+
+    std::string Choice;
+    
+
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 4);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            std::cout << "Le cas 1 est réaliser \n";
+            // this->showProgramme(true);
+            break;
+        case 2 :
+            ClearScreen();
+            std::cout << "Le cas 2 est réaliser \n";
+            // this->bookSeats();
+            break;
+        case 3 :
+            ClearScreen();
+            std::cout << "Le cas 3 est réaliser \n";
+            // this->adminMenu();
+            break;
+        case 4 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
 
 }
 
