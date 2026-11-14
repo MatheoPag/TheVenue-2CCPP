@@ -11,6 +11,7 @@ private:
     std::string m_LastName;
 public:
     Booking(const std::string &firstname, const std::string &lastname);
+    Booking& operator=(const Booking& other);
     const std::string GetName() const;
     void Describe() const;
     std::string GetRawInfos(const std::string& EventName) const;
