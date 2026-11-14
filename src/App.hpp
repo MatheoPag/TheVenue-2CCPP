@@ -36,7 +36,7 @@ public:
     void adminMenu();
     void manageRooms();
     void manageEvents();
-    bool validateEvent(const Event& candidate, int excludeId);
+    void validateEvent(const Room& TargetRoom, const Event& Candidate, const Event* Ignored) const;
     void showAnalysis();
     void AddRoom(std::unique_ptr<Room> NewRoom);
     void Describe() const;

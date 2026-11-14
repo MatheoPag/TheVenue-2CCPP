@@ -284,6 +284,7 @@ void App::ModifRoom() {
     if (ResultModifier != std::make_pair(std::string(""), std::size_t(0))) {
         if (ResultModifier.first != std::string("")){ CurrentRoom.SetName(ResultModifier.first); }
         if (ResultModifier.second != std::size_t(0)){ CurrentRoom.SetCapacity(ResultModifier.second); }
+        this->SaveProgramme();
     } else {
         std::cout << "Modification annulé \n";
     }
@@ -293,9 +294,14 @@ void App::creationRoom() {
     std::cout << "Crée \n";
     std::pair <std::string, std::size_t> ResultCreation;
     ResultCreation = RoomForm(false);
+    if (ResultCreation == std::make_pair(std::string(""), std::size_t(0))) {
+        std::cout << "Création annulée \n";
+        return;
+    }
     std::unique_ptr<Room> NewRoom = std::make_unique<Room>(ResultCreation.first, ResultCreation.second);
     std::cout << "La salle " << NewRoom->GetName() << " a " << NewRoom->GetCapacity() << "\n" ;
     this->AddRoom(std::move(NewRoom));
+    this->SaveProgramme();
 }
 
 void App::manageRooms() { 
@@ -332,42 +338,65 @@ void App::manageRooms() {
 }
 
 void App::ModifiEvent(){
-    std::vector<std::pair<Room*,Event*>> Eve = this->showProgramme(false);
-    int EveIndex = 0;
-    while (EveIndex == 0) {
-        std::cout << "Quel événement voulez-vous Modifier ? [or 'q' to quit] : ";
-        std::string StrEveIndex;
-        std::cin >> StrEveIndex;
-        if (StrEveIndex == "q"){
+    std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(false);
+    if (Entries.empty()) {
+        std::cout << "Aucun événement à modifier.\n\n";
+        return;
+    }
+    for (size_t i = 0; i < Entries.size(); i++) {
+        std::cout << "\033[33m" << i+1 << ".\033[0m [" << Entries[i].second->GetType() << "] "
+                << Entries[i].second->GetName() << " | " << Entries[i].second->GetDate() << " "
+                << MinutesToHour(Entries[i].second->GetStartTime()) << " | " << Entries[i].first->GetName() << "\n";
+    }
+
+    int EventIndex = 0;
+    while (EventIndex == 0) {
+        std::cout << "Quel événement voulez-vous modifier ? [or 'q' to quit] : ";
+        std::string StrEventIndex;
+        std::cin >> StrEventIndex;
+        if (StrEventIndex == "q"){
             return;
         }
-        EveIndex = ConvertInputToInt(StrEveIndex, Eve.size());
+        EventIndex = ConvertInputToInt(StrEventIndex, Entries.size());
     }
 
-    Event& CurrentEve = *Eve[EveIndex-1].second;
+    Room& CurrentRoom = *Entries[EventIndex-1].first;
+    const Event& CurrentEvent = *Entries[EventIndex-1].second;
 
-    std::cout << "Modifier \n";
-    std::pair<bool, std::map<std::string, std::string>> ResultModifier = EventForm(true);
-    std::cout << "Booléen retourné : " << ResultModifier.first << '\n';
-    std::cout << "Nombre de champs retournés : "
-            << ResultModifier.second.size() << '\n';
-
-    for (const auto& [nom, valeur] : ResultModifier.second) {
-        std::cout << nom << " = " << valeur << '\n';
-    }
-
-    if (!ResultModifier.first || ResultModifier.second.empty()) {
+    std::map<std::string, std::string> NewValues = EventForm(CurrentEvent);
+    if (NewValues.empty()) {
         std::cout << "Aucune modification effectuée.\n";
         return;
     }
-    for (const auto& [nom, valeur] : ResultModifier.second) {
-        if (valeur.empty()) {
-            continue;
+
+    try {
+        std::unique_ptr<Event> Candidate = CurrentEvent.clone();
+        for (const auto& [Name, Value] : NewValues) {
+            if (!Candidate->setParameter(Name, Value)) {
+                throw InvalideArg{"unknown parameter [" + Name + "]"};
+            }
+        }
+        validateEvent(CurrentRoom, *Candidate, &CurrentEvent);
+
+        std::cout << "\nModifications :\n";
+        for (const auto& [Name, Value] : NewValues) {
+            std::cout << "  " << Name << " : " << CurrentEvent.getParameter(Name) << " -> " << Value << "\n";
+        }
+        std::string Confirm;
+        while (Confirm != "y" && Confirm != "n") {
+            std::cout << "\nConfirmer la modification ? [y or n] : ";
+            std::cin >> Confirm;
+        }
+        if (Confirm == "n") {
+            std::cout << "Modification annulée.\n";
+            return;
         }
 
-        if (!CurrentEve.setParameter(nom, valeur)) {
-            std::cout << "Impossible de modifier le paramètre : " << nom << "\n";
-        }
+        CurrentRoom.ReplaceEvent(&CurrentEvent, std::move(Candidate));
+        std::cout << "Événement modifié.\n";
+        this->SaveProgramme();
+    } catch (const InvalideArg& Error) {
+        std::cerr << "[Error] " << Error.what() << "\nModification annulée.\n";
     }
 }
 
@@ -414,8 +443,17 @@ void App::manageEvents() {
 }
 
 
-bool App::validateEvent(const Event&, int) {
-    return false;
+void App::validateEvent(const Room& TargetRoom, const Event& Candidate, const Event* Ignored) const {
+    Candidate.validate();
+    // Bookings find their event by name in the save file
+    for (const auto& RoomPtr : m_Rooms) {
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            if (EventPtr.get() != Ignored && EventPtr->GetName() == Candidate.GetName()) {
+                throw InvalideArg{"event name already used [" + Candidate.GetName() + "]"};
+            }
+        }
+    }
+    TargetRoom.CheckEvent(Candidate, Ignored);
 }
 
 void App::showAnalysis() {
