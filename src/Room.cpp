@@ -85,25 +85,45 @@ void Room::SetCapacity(const std::size_t& NewCapacity) {
     m_Capacity = NewCapacity;
 }
 
+void Room::CheckEvent(const Event& Candidate, const Event* Ignored) const {
+    if (Candidate.GetNbSeats() > m_Capacity) {
+        throw InvalideArg{"event [" + Candidate.GetName() + "] has " + std::to_string(Candidate.GetNbSeats())
+                            + " seats but room [" + m_Name + "] has only " + std::to_string(m_Capacity)};
+    }
+    for (const std::unique_ptr<Event>& OtherEvent : m_Events) {
+        if (OtherEvent.get() == Ignored) {
+            continue;
+        }
+        const bool SameDate = OtherEvent->GetDate() == Candidate.GetDate();
+        const bool Overlap = Candidate.GetOccupiedStart() < OtherEvent->GetOccupiedEnd()
+                                && OtherEvent->GetOccupiedStart() < Candidate.GetOccupiedEnd();
+        if (SameDate && Overlap) {
+            throw InvalideArg{"event [" + Candidate.GetName() + "] overlaps with [" + OtherEvent->GetName()
+                                + "] in room [" + m_Name + "] on " + Candidate.GetDate()};
+        }
+    }
+}
+
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
     if (!NewEvent) {
         throw InvalideArg{"no event to register in room [" + m_Name + "]"};
     }
-    if (NewEvent->GetNbSeats() > m_Capacity) {
-        throw InvalideArg{"event [" + NewEvent->GetName() + "] has " + std::to_string(NewEvent->GetNbSeats())
-                            + " seats but room [" + m_Name + "] has only " + std::to_string(m_Capacity)};
+    CheckEvent(*NewEvent);
+    m_Events.push_back(std::move(NewEvent));
+}
+
+void Room::ReplaceEvent(const Event* OldEvent, std::unique_ptr<Event> NewEvent) {
+    if (!NewEvent) {
+        throw InvalideArg{"no event to register in room [" + m_Name + "]"};
     }
-    for (const std::unique_ptr<Event>& OtherEvent : m_Events) {
-        const bool SameDate = OtherEvent->GetDate() == NewEvent->GetDate();
-        // Two time ranges overlap when each one starts before the other one ends
-        const bool Overlap = NewEvent->GetOccupiedStart() < OtherEvent->GetOccupiedEnd()
-                                && OtherEvent->GetOccupiedStart() < NewEvent->GetOccupiedEnd();
-        if (SameDate && Overlap) {
-            throw InvalideArg{"event [" + NewEvent->GetName() + "] overlaps with [" + OtherEvent->GetName()
-                                + "] in room [" + m_Name + "] on " + NewEvent->GetDate()};
+    for (std::unique_ptr<Event>& EventPtr : m_Events) {
+        if (EventPtr.get() == OldEvent) {
+            CheckEvent(*NewEvent, OldEvent);
+            EventPtr = std::move(NewEvent);
+            return;
         }
     }
-    m_Events.push_back(std::move(NewEvent));
+    throw InvalideArg{"event not found in room [" + m_Name + "]"};
 }
 
 std::string Room::GetRawInfos() const {
