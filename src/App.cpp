@@ -250,7 +250,7 @@ void App::adminMenu() {
             break;
         case 2 :
             ClearScreen();
-            std::cout << "Le cas 2 est réaliser \n";
+            this->manageEvents();
             break;
         case 3 :
             std::cout << "Déconnection du mode administrateur \n\n";
@@ -331,9 +331,88 @@ void App::manageRooms() {
     }
 }
 
-void App::manageEvents() {
+void App::ModifiEvent(){
+    std::vector<std::pair<Room*,Event*>> Eve = this->showProgramme(false);
+    int EveIndex = 0;
+    while (EveIndex == 0) {
+        std::cout << "Quel événement voulez-vous Modifier ? [or 'q' to quit] : ";
+        std::string StrEveIndex;
+        std::cin >> StrEveIndex;
+        if (StrEveIndex == "q"){
+            return;
+        }
+        EveIndex = ConvertInputToInt(StrEveIndex, Eve.size());
+    }
+
+    Event& CurrentEve = *Eve[EveIndex-1].second;
+
+    std::cout << "Modifier \n";
+    std::pair<bool, std::map<std::string, std::string>> ResultModifier = EventForm(true);
+    std::cout << "Booléen retourné : " << ResultModifier.first << '\n';
+    std::cout << "Nombre de champs retournés : "
+            << ResultModifier.second.size() << '\n';
+
+    for (const auto& [nom, valeur] : ResultModifier.second) {
+        std::cout << nom << " = " << valeur << '\n';
+    }
+
+    if (!ResultModifier.first || ResultModifier.second.empty()) {
+        std::cout << "Aucune modification effectuée.\n";
+        return;
+    }
+    for (const auto& [nom, valeur] : ResultModifier.second) {
+        if (valeur.empty()) {
+            continue;
+        }
+
+        if (!CurrentEve.setParameter(nom, valeur)) {
+            std::cout << "Impossible de modifier le paramètre : " << nom << "\n";
+        }
+    }
+}
+
+void App::creationEvent() {
 
 }
+
+void App::manageEvents() {
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m Modifier une Room\n"
+    << "\t\033[36m2.\033[0m Crée une Room\n"
+    << "\t\033[36m3.\033[0m Crée une Room\n"
+    << "\t\033[36m4.\033[0m Quitter \n";
+
+    std::string Choice;
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 4);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            this-> ModifiEvent();
+            break;
+        case 2 :
+            ClearScreen();
+            this-> creationEvent();
+            break;
+        case 3 :
+            ClearScreen();
+            // this-> creationRoom(); ici un analyse
+            break;
+        case 4 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
+}
+
 
 bool App::validateEvent(const Event&, int) {
     return false;

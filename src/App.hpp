@@ -45,4 +45,6 @@ public:
     void ModifRoom();
     std::vector<std::unique_ptr<Room>>& GetAndShowRooms();
     void creationRoom();
+    void ModifiEvent();
+    void creationEvent();
 };

@@ -53,5 +53,6 @@ class Event {
         virtual std::string GetDetail() const = 0;
 
 
-        std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified);
 };
+
+std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified);
