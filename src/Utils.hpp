@@ -25,5 +25,8 @@ void CheckTextField(const std::string& Value, const std::string& FieldName);
 void CheckDate(const std::string& Value, const std::string& FieldName);
 std::string MinutesToHour(std::size_t Minutes);
 
+// Hour written "20h30" or "20h", throws InvalideArg otherwise
+std::size_t HourToMinutes(const std::string& Value, const std::string& FieldName);
+
 int GetTerminalHeight();
 void ClearScreen();

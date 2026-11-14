@@ -139,6 +139,32 @@ std::string MinutesToHour(std::size_t Minutes) {
     return Result;
 }
 
+std::size_t HourToMinutes(const std::string& Value, const std::string& FieldName) {
+    const std::string ErrorMessage = FieldName + " is not a valid hour like 20h30 [" + Value + "]";
+
+    const std::size_t HPosition = Value.find('h');
+    if (HPosition == std::string::npos) {
+        throw InvalideArg{ErrorMessage};
+    }
+    const std::string HourPart = Value.substr(0, HPosition);
+    const std::string MinutePart = Value.substr(HPosition + 1);
+
+    // "20h5" is refused: MinutesToHour always writes the minutes with 2 digits
+    if (HourPart.empty() || HourPart.size() > 2 || (!MinutePart.empty() && MinutePart.size() != 2)) {
+        throw InvalideArg{ErrorMessage};
+    }
+    for (const char Character : HourPart + MinutePart) {
+        if (Character < '0' || Character > '9') {
+            throw InvalideArg{ErrorMessage};
+        }
+    }
+    const std::size_t Minutes = MinutePart.empty() ? 0 : static_cast<std::size_t>(std::stoi(MinutePart));
+    if (Minutes >= 60) {
+        throw InvalideArg{ErrorMessage};
+    }
+    return static_cast<std::size_t>(std::stoi(HourPart)) * 60 + Minutes;
+}
+
 int GetTerminalHeight() {
 #ifdef _WIN32
     CONSOLE_SCREEN_BUFFER_INFO csbi{};
