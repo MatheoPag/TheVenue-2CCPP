@@ -6,6 +6,13 @@
 Booking::Booking(const std::string &firstname, const std::string &lastname) 
     : m_FirstName{firstname}, m_LastName{lastname} {};
 
+Booking& Booking::operator=(const Booking& other) {
+    if (this == &other) { return *this; }
+    m_FirstName = other.m_FirstName;
+    m_LastName = m_LastName;
+    return *this;
+}
+
 const std::string Booking::GetName() const {return m_FirstName + " " + m_LastName;}
 
 void Booking::Describe() const {std::cout << "\t\t\tBooking [" << GetName() << "]\n";}
