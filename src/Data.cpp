@@ -102,8 +102,11 @@ void Data::InitSave(App& app){
             throw FileCreationTypeError{"Error in creating file!"};
         }
         std::cout << "Avant de commencer, vous aurez besoin d'au moins une salle.\n";
-
-        std::pair NewRoomInfos = RoomForm();
+        
+        std::pair<std::string, std::size_t> NewRoomInfos{"", 0};
+        while (NewRoomInfos == std::make_pair(std::string(""), std::size_t(0))) {
+            NewRoomInfos = RoomForm(false);
+        }
         app.AddRoom(std::make_unique<Room>(NewRoomInfos.first, NewRoomInfos.second));
 
         this->save(app);

@@ -42,4 +42,7 @@ public:
     void Describe() const;
     const std::vector<std::unique_ptr<Room>>& GetRooms() const;
     std::vector<std::pair<Room*,Event*>> GetAndSortEvent(bool Filtred);
+    void ModifRoom();
+    std::vector<std::unique_ptr<Room>>& GetAndShowRooms();
+    void creationRoom();
 };

@@ -6,6 +6,7 @@
 
 #include "Booking.hpp"
 #include <cstddef>
+#include <map>
 
 class Event {
     private:
@@ -50,4 +51,7 @@ class Event {
 
         // full
         virtual std::string GetDetail() const = 0;
+
+
+        std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified);
 };

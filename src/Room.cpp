@@ -5,27 +5,56 @@
 #include "Utils.hpp"
 #include "CustomError.hpp"
 
-std::pair<std::string, int> RoomForm() {
-    std::string RoomName;
-    while (RoomName.empty()) {
-        std::cout << "Quel est le nom de votre salle ? : ";
-        std::cin >> RoomName;
-        try {
-            CheckTextField(RoomName, "RoomName");
-        } catch (const InvalideArg& Error) {
-            std::cerr << "[Error] " << Error.what() << "\n";
-            RoomName.clear();
+std::pair<std::string, std::size_t> RoomForm(bool modified) {
+    std::string tmp_name;
+    while (tmp_name.empty()) {
+        if (modified) {
+            std::string Result;
+            std::cout << "Voulez vous modifier le nom de la salle [y or else]? : ";
+            std::cin >> Result;
+            if (Result != "y"){
+                break;
+            }
         }
-    };
-    int Capacity = 0;
-    while (Capacity == 0) {
-        std::cout << "Quel est la capacité de votre salle ? : ";
-        std::string RoomCapacity;
-        std::cin >> RoomCapacity;
-        Capacity = ConvertInputToInt(RoomCapacity);
+        std::cout << "Quel est le nom de la salle ? : ";
+        std::cin >> tmp_name;
+        if (tmp_name.find(';') != std::string::npos) {
+            std::cerr << "[Error] The name must not contain ';'.\n";
+            tmp_name.clear();
+        }
+        std::cout << "\n";
     }
 
-    return std::make_pair(RoomName, Capacity);
+    std::size_t tmp_capacity = 0;
+    while (tmp_capacity == 0) {
+        if (modified) {
+            std::string Result;
+            std::cout << "Voulez vous modifier la taille de votre salle ? [y or else]? : ";
+            std::cin >> Result;
+            if (Result != "y"){
+                break;
+            }
+        }
+        std::cout << "Quel est la capacité de votre salle ? : ";
+        std::string Strtmp_capacity;
+        std::cin >> Strtmp_capacity;
+        tmp_capacity = ConvertToSizeT(Strtmp_capacity,"tmp_capacity");
+        std::cout << "\n";
+    }
+
+    std::cout << "Le nom de votre salle est : " << tmp_name << "\n";
+    std::cout << "La capacité est de  : " << tmp_capacity << "\n";
+    std::cout << "\n";
+    std::cout << "Cela est bon ? [y or else for no] : ";
+    std::string result;
+    std::cin >> result;
+    
+    if (result == "y"){
+        return {tmp_name, tmp_capacity};
+    }
+    else {
+        return {"", 0};
+    }
 }
 
 Room::Room(const std::string& name, std::size_t capacity) : m_Name{name}, m_Capacity{capacity} {}
@@ -48,6 +77,13 @@ const std::vector<std::unique_ptr<Event>>& Room::GetEvents() const {
     return m_Events; 
 }
 
+void Room::SetName(const std::string& NewName) {
+    m_Name = NewName;
+}
+
+void Room::SetCapacity(const std::size_t& NewCapacity) {
+    m_Capacity = NewCapacity;
+}
 
 void Room::RegisterEvent(std::unique_ptr<Event> NewEvent) {
     if (!NewEvent) {
@@ -83,36 +119,12 @@ std::string Room::GetRawInfos() const {
 
 Room& Room::operator=(const Room& other) {
     if (this == &other) { return *this; }
-    m_Events.clear(); // faut delet le vecteur qui tien event 
+    m_Events.clear(); 
     m_Name = other.m_Name;
     m_Capacity = other.m_Capacity;
-    // m_Events = new double[other.m_capacity];
 
-    for (std::size_t i = 0; i < sizeof(other.m_Events); ++i) { // ici on le remplus
-        // m_Events[i] = other.m_Events[i]; 
+    for (const auto& event : other.m_Events) {
+        m_Events.push_back(event->clone());
     }
-    std::cout << "[ Sensor copy ctor ]\n";
     return *this;
-}
-
-void Room::ModifRoom (){
-
-    // faudra faire une deep copy
-
-    std::string FirstName;
-    while (FirstName.empty()) {
-        std::cout << "Prénom : ";
-        std::cin >> FirstName;
-        if (FirstName.find(';') != std::string::npos) {
-            std::cerr << "[Error] The name must not contain ';'.\n";
-            FirstName.clear();
-        }
-    }
-}
-void Room::AddRoom (){
-
-}
-
-void Room::InfoRoom (){
-
 }

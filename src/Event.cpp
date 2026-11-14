@@ -5,9 +5,15 @@
 #include <iomanip>
 #include <iostream>
 #include <vector>
+#include <map>
+#include <utility>
+#include <limits>
+#include <cmath>
+#include <exception>
+#include <map>
 
 Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
-              double Price, std::size_t StartTime, std::size_t NbSeats)
+            double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
       	m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
   	// Times are minutes since 00:00
@@ -109,4 +115,155 @@ std::string Event::GetRawInfos(const std::string& RoomName) const {
     	Line << BookingPtr->GetRawInfos(m_Name);
   	}
   	return Line.str();
+}
+std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified) {
+    std::string tmp_name;
+    while (tmp_name.empty()) {
+        std::string ResultChoiceName;
+        if (modified) {
+            std::cout << "Voulez vous modifier le nom de l'evenement [y or else for no]? : ";
+            std::cin >> ResultChoiceName;
+        }
+        if (ResultChoiceName == "y" || !modified) {
+            std::cout << "Quel est le nom de l'evenement ? : ";
+            std::cin >> tmp_name;
+            if (tmp_name.find(';') != std::string::npos) {
+                std::cerr << "[Error] The name must not contain ';'.\n";
+                tmp_name.clear();
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::string tmp_date;
+    while (tmp_date.empty()) {
+        std::string ResultChoiceDate;
+        if (modified) {
+            std::cout << "Voulez vous modifier la date de l'evenement [y or else for no]? : ";
+            std::cin >> ResultChoiceDate;
+        }
+        if (ResultChoiceDate == "y" || !modified) {
+            std::cout << "Quelle est la date de l'evenement ? : ";
+            std::cin >> tmp_date;
+            if (tmp_date.find(';') != std::string::npos) {
+                std::cerr << "[Error] The date must not contain ';'.\n";
+                tmp_date.clear();
+            } else {
+                try {
+                    CheckDate(tmp_date, "Date");
+                } catch (const InvalideArg&) {
+                    std::cerr << "[Error] Invalid date.\n";
+                    tmp_date.clear();
+                }
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::string tmp_duration;
+    while (tmp_duration.empty()) {
+        std::string ResultChoiceDuration;
+        if (modified) {
+            std::cout << "Voulez vous modifier la duree de l'evenement [y or else for no]? : ";
+            std::cin >> ResultChoiceDuration;
+        }
+        if (ResultChoiceDuration == "y" || !modified) {
+            std::cout << "Quelle est la duree de l'evenement en minutes ? : ";
+            std::cin >> tmp_duration;
+            if (tmp_duration.find(';') != std::string::npos) {
+                std::cerr << "[Error] The duration must not contain ';'.\n";
+                tmp_duration.clear();
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::string tmp_price;
+    while (tmp_price.empty()) {
+        std::string ResultChoicePrice;
+        if (modified) {
+            std::cout << "Voulez vous modifier le prix de l'evenement [y or else for no]? : ";
+            std::cin >> ResultChoicePrice;
+        }
+        if (ResultChoicePrice == "y" || !modified) {
+            std::cout << "Quel est le prix de l'evenement ? : ";
+            std::cin >> tmp_price;
+            if (tmp_price.find(';') != std::string::npos) {
+                std::cerr << "[Error] The price must not contain ';'.\n";
+                tmp_price.clear();
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::string tmp_startTime;
+    while (tmp_startTime.empty()) {
+        std::string ResultChoiceStartTime;
+        if (modified) {
+            std::cout << "Voulez vous modifier l'heure de debut de l'evenement [y or else for no]? : ";
+            std::cin >> ResultChoiceStartTime;
+        }
+        if (ResultChoiceStartTime == "y" || !modified) {
+            std::cout << "Quelle est l'heure de debut en minutes depuis minuit ? : ";
+            std::cin >> tmp_startTime;
+            if (tmp_startTime.find(';') != std::string::npos) {
+                std::cerr << "[Error] The start time must not contain ';'.\n";
+                tmp_startTime.clear();
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::string tmp_nbSeats;
+    while (tmp_nbSeats.empty()) {
+        std::string ResultChoiceNbSeats;
+        if (modified) {
+            std::cout << "Voulez vous modifier le nombre de places [y or else for no]? : ";
+            std::cin >> ResultChoiceNbSeats;
+        }
+        if (ResultChoiceNbSeats == "y" || !modified) {
+            std::cout << "Quel est le nombre de places ? : ";
+            std::cin >> tmp_nbSeats;
+            if (tmp_nbSeats.find(';') != std::string::npos) {
+                std::cerr << "[Error] The number of seats must not contain ';'.\n";
+                tmp_nbSeats.clear();
+            }
+            std::cout << "\n";
+        } else {
+            break;
+        }
+    }
+
+    std::map<std::string, std::string> infos;
+    if (!tmp_name.empty()) infos["name"] = tmp_name;
+    if (!tmp_date.empty()) infos["date"] = tmp_date;
+    if (!tmp_duration.empty()) infos["duration"] = tmp_duration;
+    if (!tmp_price.empty()) infos["price"] = tmp_price;
+    if (!tmp_startTime.empty()) infos["startTime"] = tmp_startTime;
+    if (!tmp_nbSeats.empty()) infos["nbSeats"] = tmp_nbSeats;
+
+    for (const auto& info : infos) {
+        std::cout << info.first << " : " << info.second << "\n";
+    }
+
+    std::string result;
+    while (result != "y" && result != "n") {
+        std::cout << "\nCela est bon ? [y or n] : ";
+        std::cin >> result;
+    }
+
+    if (result == "y") {
+        return {true, infos};
+    }
+    return {false, {}};
 }

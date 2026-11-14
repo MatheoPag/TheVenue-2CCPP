@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <map>
 
 #include "Event.hpp"
 
@@ -19,9 +20,9 @@ class Room {
         const std::string& GetName() const;
         int GetCapacity() const;
         const std::vector<std::unique_ptr<Event>>& GetEvents() const;
-        void ModifRoom();
-        void AddRoom();
-        void InfoRoom();
+        void SetName(const std::string& NewName);
+        void SetCapacity(const std::size_t& NewCapacity);
+        Room& operator=(const Room& other);
 };
 
-std::pair<std::string, int> RoomForm();
+std::pair<std::string, std::size_t> RoomForm (bool modified);
