@@ -17,10 +17,13 @@ class Event {
         std::size_t m_StartTime;
         std::size_t m_NbSeats;
         std::vector<std::unique_ptr<Booking>> m_Bookings;
+        void CheckEventRules() const;
     
     protected:
         Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats);
+        // Deep copy of the bookings, used by clone()
+        Event(const Event& other);
         virtual std::string GetExtraRawInfos() const = 0;
         
     public:
@@ -41,10 +44,11 @@ class Event {
         void RegisterBooking(std::unique_ptr<Booking> NewBooking);
         void Describe() const;
         virtual ~Event() = default;
-        virtual bool validate() const = 0;
+        virtual void validate() const;
         virtual std::unique_ptr<Event> clone() const = 0;
-        virtual std::vector<std::string> getParameters() const = 0;
-        virtual bool setParameter(const std::string& name, const std::string& value) = 0;
+        virtual std::vector<std::string> getParameters() const;
+        virtual std::string getParameter(const std::string& name) const;
+        virtual bool setParameter(const std::string& name, const std::string& value);
         virtual void display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
@@ -55,4 +59,4 @@ class Event {
 
 };
 
-std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified);
+std::map<std::string, std::string> EventForm(const Event& Current);

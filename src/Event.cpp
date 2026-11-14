@@ -16,25 +16,83 @@ Event::Event(const std::string& Name, const std::string& EventDate, std::size_t 
             double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
         m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
+    CheckEventRules();
+}
+
+Event::Event(const Event& other)
+    : m_Name{other.m_Name}, m_Date{other.m_Date}, m_Duration{other.m_Duration},
+        m_Price{other.m_Price}, m_StartTime{other.m_StartTime}, m_NbSeats{other.m_NbSeats} {
+    for (const auto& BookingPtr : other.m_Bookings) {
+        m_Bookings.push_back(std::make_unique<Booking>(*BookingPtr));
+    }
+}
+
+void Event::CheckEventRules() const {
     // Times are minutes since 00:00
     const std::size_t MinutesPerDay = 1440;
 
-	CheckTextField(Name, "EventName");
-	CheckDate(EventDate, "Date");
-    if (StartTime >= MinutesPerDay) {
-        throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(StartTime) + "]"};
+    CheckTextField(m_Name, "EventName");
+    CheckDate(m_Date, "Date");
+    if (m_StartTime >= MinutesPerDay) {
+        throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(m_StartTime) + "]"};
     }
-    if (Duration == 0) {
+    if (m_Duration == 0) {
         throw InvalideArg{"Duration must be greater than 0"};
     }
-	
-	if (StartTime + Duration > MinutesPerDay) {
-		throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(StartTime)
-						+ " + Duration " + std::to_string(Duration) + "]"};
-	}
-	if (NbSeats == 0) {
-		throw InvalideArg{"SellableSeats must be greater than 0"};
-	}
+    if (m_StartTime + m_Duration > MinutesPerDay) {
+        throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(m_StartTime)
+                        + " + Duration " + std::to_string(m_Duration) + "]"};
+    }
+    if (m_NbSeats == 0) {
+        throw InvalideArg{"SellableSeats must be greater than 0"};
+    }
+    if (m_NbSeats < m_Bookings.size()) {
+        throw InvalideArg{"SellableSeats must not be lower than the " + std::to_string(m_Bookings.size())
+                        + " bookings already made"};
+    }
+}
+
+void Event::validate() const {
+    CheckEventRules();
+}
+
+std::vector<std::string> Event::getParameters() const {
+    return {"Name", "Date", "StartTime", "Duration", "Price", "SellableSeats"};
+}
+
+std::string Event::getParameter(const std::string& name) const {
+    if (name == "Name") { return m_Name; }
+    if (name == "Date") { return m_Date; }
+    if (name == "StartTime") { return MinutesToHour(m_StartTime); }
+    if (name == "Duration") { return MinutesToHour(m_Duration); }
+    if (name == "Price") {
+        std::stringstream Price;
+        Price << std::fixed << std::setprecision(2) << m_Price;
+        return Price.str();
+    }
+    if (name == "SellableSeats") { return std::to_string(m_NbSeats); }
+    throw InvalideArg{"unknown parameter [" + name + "]"};
+}
+
+bool Event::setParameter(const std::string& name, const std::string& value) {
+    if (name == "Name") {
+        CheckTextField(value, name);
+        m_Name = value;
+    } else if (name == "Date") {
+        CheckDate(value, name);
+        m_Date = value;
+    } else if (name == "StartTime") {
+        m_StartTime = HourToMinutes(value, name);
+    } else if (name == "Duration") {
+        m_Duration = HourToMinutes(value, name);
+    } else if (name == "Price") {
+        m_Price = ConvertToPrice(value, name);
+    } else if (name == "SellableSeats") {
+        m_NbSeats = ConvertToSizeT(value, name);
+    } else {
+        return false;
+    }
+    return true;
 }
 
 Event& Event::operator=(const Event& other) {
@@ -116,154 +174,27 @@ std::string Event::GetRawInfos(const std::string& RoomName) const {
     }
     return Line.str();
 }
-std::pair<bool, std::map<std::string, std::string>> EventForm(bool modified) {
-    std::string tmp_name;
-    while (tmp_name.empty()) {
-        std::string ResultChoiceName;
-        if (modified) {
-            std::cout << "Voulez vous modifier le nom de l'evenement [y or else for no]? : ";
-            std::cin >> ResultChoiceName;
+std::map<std::string, std::string> EventForm(const Event& Current) {
+    std::map<std::string, std::string> NewValues;
+    for (const std::string& Name : Current.getParameters()) {
+        const std::string CurrentValue = Current.getParameter(Name);
+        std::string Choice;
+        std::cout << "Voulez vous modifier " << Name << " [" << CurrentValue << "] ? [y or else for no] : ";
+        std::cin >> Choice;
+        if (Choice != "y") {
+            continue;
         }
-        if (ResultChoiceName == "y" || !modified) {
-            std::cout << "Quel est le nom de l'evenement ? : ";
-            std::cin >> tmp_name;
-            if (tmp_name.find(';') != std::string::npos) {
-                std::cerr << "[Error] The name must not contain ';'.\n";
-                tmp_name.clear();
-            }
-            std::cout << "\n";
-        } else {
-            break;
+        // The answer was read with >>, its end of line is still waiting
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::string Value;
+        while (Value.empty()) {
+            std::cout << "Nouvelle valeur de " << Name << " : ";
+            std::getline(std::cin, Value);
         }
+        if (Value != CurrentValue) {
+            NewValues[Name] = Value;
+        }
+        std::cout << "\n";
     }
-
-    std::string tmp_date;
-    while (tmp_date.empty()) {
-        std::string ResultChoiceDate;
-        if (modified) {
-            std::cout << "Voulez vous modifier la date de l'evenement [y or else for no]? : ";
-            std::cin >> ResultChoiceDate;
-        }
-        if (ResultChoiceDate == "y" || !modified) {
-            std::cout << "Quelle est la date de l'evenement ? : ";
-            std::cin >> tmp_date;
-            if (tmp_date.find(';') != std::string::npos) {
-                std::cerr << "[Error] The date must not contain ';'.\n";
-                tmp_date.clear();
-            } else {
-                try {
-                    CheckDate(tmp_date, "Date");
-                } catch (const InvalideArg&) {
-                    std::cerr << "[Error] Invalid date.\n";
-                    tmp_date.clear();
-                }
-            }
-            std::cout << "\n";
-        } else {
-            break;
-        }
-    }
-
-    std::string tmp_duration;
-    while (tmp_duration.empty()) {
-        std::string ResultChoiceDuration;
-        if (modified) {
-            std::cout << "Voulez vous modifier la duree de l'evenement [y or else for no]? : ";
-            std::cin >> ResultChoiceDuration;
-        }
-        if (ResultChoiceDuration == "y" || !modified) {
-            std::cout << "Quelle est la duree de l'evenement en minutes ? : ";
-            std::cin >> tmp_duration;
-            if (tmp_duration.find(';') != std::string::npos) {
-                std::cerr << "[Error] The duration must not contain ';'.\n";
-                tmp_duration.clear();
-            }
-            std::cout << "\n";
-        } else {
-            break;
-        }
-    }
-
-    std::string tmp_price;
-    while (tmp_price.empty()) {
-        std::string ResultChoicePrice;
-        if (modified) {
-            std::cout << "Voulez vous modifier le prix de l'evenement [y or else for no]? : ";
-            std::cin >> ResultChoicePrice;
-        }
-        if (ResultChoicePrice == "y" || !modified) {
-            std::cout << "Quel est le prix de l'evenement ? : ";
-            std::cin >> tmp_price;
-            if (tmp_price.find(';') != std::string::npos) {
-                std::cerr << "[Error] The price must not contain ';'.\n";
-                tmp_price.clear();
-            }
-            std::cout << "\n";
-        } else {
-            break;
-        }
-    }
-
-    std::string tmp_startTime;
-    while (tmp_startTime.empty()) {
-        std::string ResultChoiceStartTime;
-        if (modified) {
-            std::cout << "Voulez vous modifier l'heure de debut de l'evenement [y or else for no]? : ";
-            std::cin >> ResultChoiceStartTime;
-        }
-        if (ResultChoiceStartTime == "y" || !modified) {
-            std::cout << "Quelle est l'heure de debut en minutes depuis minuit ? : ";
-            std::cin >> tmp_startTime;
-            if (tmp_startTime.find(';') != std::string::npos) {
-                std::cerr << "[Error] The start time must not contain ';'.\n";
-                tmp_startTime.clear();
-            }
-            std::cout << "\n";
-        } else {
-            break;
-        }
-    }
-
-    std::string tmp_nbSeats;
-    while (tmp_nbSeats.empty()) {
-        std::string ResultChoiceNbSeats;
-        if (modified) {
-            std::cout << "Voulez vous modifier le nombre de places [y or else for no]? : ";
-            std::cin >> ResultChoiceNbSeats;
-        }
-        if (ResultChoiceNbSeats == "y" || !modified) {
-            std::cout << "Quel est le nombre de places ? : ";
-            std::cin >> tmp_nbSeats;
-            if (tmp_nbSeats.find(';') != std::string::npos) {
-                std::cerr << "[Error] The number of seats must not contain ';'.\n";
-                tmp_nbSeats.clear();
-            }
-            std::cout << "\n";
-        } else {
-            break;
-        }
-    }
-
-    std::map<std::string, std::string> infos;
-    if (!tmp_name.empty()) infos["name"] = tmp_name;
-    if (!tmp_date.empty()) infos["date"] = tmp_date;
-    if (!tmp_duration.empty()) infos["duration"] = tmp_duration;
-    if (!tmp_price.empty()) infos["price"] = tmp_price;
-    if (!tmp_startTime.empty()) infos["startTime"] = tmp_startTime;
-    if (!tmp_nbSeats.empty()) infos["nbSeats"] = tmp_nbSeats;
-
-    for (const auto& info : infos) {
-        std::cout << info.first << " : " << info.second << "\n";
-    }
-
-    std::string result;
-    while (result != "y" && result != "n") {
-        std::cout << "\nCela est bon ? [y or n] : ";
-        std::cin >> result;
-    }
-
-    if (result == "y") {
-        return {true, infos};
-    }
-    return {false, {}};
+    return NewValues;
 }
