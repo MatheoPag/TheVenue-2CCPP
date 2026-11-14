@@ -80,3 +80,39 @@ std::string Room::GetRawInfos() const {
     }
     return RawInfos;
 }
+
+Room& Room::operator=(const Room& other) {
+    if (this == &other) { return *this; }
+    m_Events.clear(); // faut delet le vecteur qui tien event 
+    m_Name = other.m_Name;
+    m_Capacity = other.m_Capacity;
+    // m_Events = new double[other.m_capacity];
+
+    for (std::size_t i = 0; i < sizeof(other.m_Events); ++i) { // ici on le remplus
+        // m_Events[i] = other.m_Events[i]; 
+    }
+    std::cout << "[ Sensor copy ctor ]\n";
+    return *this;
+}
+
+void Room::ModifRoom (){
+
+    // faudra faire une deep copy
+
+    std::string FirstName;
+    while (FirstName.empty()) {
+        std::cout << "Prénom : ";
+        std::cin >> FirstName;
+        if (FirstName.find(';') != std::string::npos) {
+            std::cerr << "[Error] The name must not contain ';'.\n";
+            FirstName.clear();
+        }
+    }
+}
+void Room::AddRoom (){
+
+}
+
+void Room::InfoRoom (){
+
+}

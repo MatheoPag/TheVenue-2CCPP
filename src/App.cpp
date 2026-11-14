@@ -208,16 +208,16 @@ void App::bookSeats() {
     }
 }
 
+
 void App::adminMenu() {
     // ClearScreen();
     std::cout << "\033[33mMenu ADMIN\033[0m" << "\n\n";
 
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
-    << "\t\033[36m1.\033[0m test1\n"
-    << "\t\033[36m2.\033[0m test2\n"
-    << "\t\033[36m3.\033[0m test3\n"
-    << "\t\033[36m4.\033[0m Quitter le mode Administrateur\n"
+    << "\t\033[36m1.\033[0m Room\n"
+    << "\t\033[36m2.\033[0m Event\n"
+    << "\t\033[36m3.\033[0m Quitter le mode Administrateur\n"
     << "\n";
 
     std::string Choice;
@@ -227,7 +227,7 @@ void App::adminMenu() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 4);
+        IntChoice = ConvertInputToInt(Choice, 3);
     };
 
     switch (IntChoice) {
@@ -242,11 +242,6 @@ void App::adminMenu() {
             // this->bookSeats();
             break;
         case 3 :
-            ClearScreen();
-            std::cout << "Le cas 3 est réaliser \n";
-            // this->adminMenu();
-            break;
-        case 4 :
             std::cout << "Déconnection du mode administrateur \n\n";
             m_RunningAdmin = false;
             break;
@@ -256,8 +251,55 @@ void App::adminMenu() {
 
 }
 
-void App::manageRooms() {
+void App::manageRooms() { // en modification
+    this->showProgramme(true);
 
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m Modifier une Room\n"
+    << "\t\033[36m2.\033[0m Crée une Room\n"
+    << "\t\033[36m3.\033[0m Analyse de la Room\n"
+    << "\t\033[36m4.\033[0m Quitter \n";
+
+    std::string Choice;
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 4);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            std::cout << "Modifier \n";
+            // this->showProgramme(true);
+            break;
+        case 2 :
+            ClearScreen();
+            std::cout << "Crée \n";
+            // this->bookSeats();
+            break;
+        case 3 :
+            ClearScreen();
+            std::cout << "Analyse \n";
+            // this->bookSeats();
+            break;
+        case 4 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
+
+    int EventIndex = 0;
+    while (EventIndex == 0) {
+        std::cout << "Quel événement voulez-vous réserver ? ";
+        std::string StrEventIndex;
+        std::cin >> StrEventIndex;
+        // EventIndex = ConvertInputToInt(StrEventIndex, programmeList.size());
+    }
 }
 
 void App::manageEvents() {
