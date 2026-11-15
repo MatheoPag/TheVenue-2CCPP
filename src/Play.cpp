@@ -3,6 +3,8 @@
 #include "Utils.hpp"
 #include <iostream>
 
+Play::Play() : Event{}, m_IntervalAfterAct{0}, m_IntervalDuration{0}, m_ActCount{0} {}
+
 Play::Play(const std::string& Name, const std::string& EventDate, std::size_t Duration,
         double Price, std::size_t StartTime, std::size_t NbSeats,
         std::size_t IntervalAfterAct, std::size_t IntervalDuration, std::size_t ActCount)

@@ -14,6 +14,7 @@ private:
     void CheckScreeningRules() const;
 
 public:
+    Screening();
     Screening(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats,
             std::size_t AgeRating);

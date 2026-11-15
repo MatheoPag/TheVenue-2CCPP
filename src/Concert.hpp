@@ -16,6 +16,7 @@ private:
     void CheckConcertRules() const;
 
 public:
+    Concert();
     Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats,
             const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration);

@@ -12,6 +12,8 @@
 #include <exception>
 #include <map>
 
+Event::Event() : m_Duration{0}, m_Price{0}, m_StartTime{0}, m_NbSeats{0} {}
+
 Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
@@ -174,24 +176,26 @@ std::string Event::GetRawInfos(const std::string& RoomName) const {
     }
     return Line.str();
 }
-std::map<std::string, std::string> EventForm(const Event& Current) {
+std::map<std::string, std::string> EventForm(const Event& Current, bool Modified) {
     std::map<std::string, std::string> NewValues;
     for (const std::string& Name : Current.GetParameters()) {
         const std::string CurrentValue = Current.GetParameter(Name);
-        std::string Choice;
-        std::cout << "Voulez vous modifier " << Name << " [" << CurrentValue << "] ? [y or else for no] : ";
-        std::cin >> Choice;
-        if (Choice != "y") {
-            continue;
+        if (Modified) {
+            std::string Choice;
+            std::cout << "Voulez vous modifier " << Name << " [" << CurrentValue << "] ? [y or else for no] : ";
+            std::cin >> Choice;
+            if (Choice != "y") {
+                continue;
+            }
+            // The answer was read with >>, its end of line is still waiting
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         }
-        // The answer was read with >>, its end of line is still waiting
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::string Value;
         while (Value.empty()) {
-            std::cout << "Nouvelle valeur de " << Name << " : ";
+            std::cout << (Modified ? "Nouvelle valeur de " : "") << Name << " : ";
             std::getline(std::cin, Value);
         }
-        if (Value != CurrentValue) {
+        if (!Modified || Value != CurrentValue) {
             NewValues[Name] = Value;
         }
         std::cout << "\n";

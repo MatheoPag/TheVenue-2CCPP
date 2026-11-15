@@ -2,6 +2,8 @@
 #include "Utils.hpp"
 #include "CustomError.hpp"
 
+Concert::Concert() : Event{}, m_SoundCheckTime{0}, m_SoundCheckDuration{0} {}
+
 Concert::Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
                 double Price, std::size_t StartTime, std::size_t NbSeats,
                 const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration)

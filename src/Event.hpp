@@ -20,6 +20,8 @@ class Event {
         void CheckEventRules() const;
     
     protected:
+        // Empty event, filled with SetParameter by the creation form then checked with Validate()
+        Event();
         Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats);
         // Deep copy of the bookings, used by Clone()
@@ -59,4 +61,4 @@ class Event {
 
 };
 
-std::map<std::string, std::string> EventForm(const Event& Current);
+std::map<std::string, std::string> EventForm(const Event& Current, bool Modified);
