@@ -115,10 +115,10 @@ void Data::InitSave(App& TargetApp){
     }
 }
 
-void Data::Load(App& TargetApp) {
+bool Data::Load(App& TargetApp) {
     if (!SaveExist()) {
         this->InitSave(TargetApp);
-        return;
+        return true;
     }
 
     std::cout << "Lecture du fichier " << m_Filepath << "...\n";
@@ -130,6 +130,7 @@ void Data::Load(App& TargetApp) {
     std::map<std::string, std::unique_ptr<Room>> tmp_rooms;
     std::map<std::string, std::pair<std::string, std::unique_ptr<Event>>> tmp_events;
     size_t LineNumber = 0;
+    size_t ErrorCount = 0;
     while (std::getline(f, line)) {
         LineNumber++;
         if (!line.size() || line[0] == '#') {
@@ -142,6 +143,9 @@ void Data::Load(App& TargetApp) {
             if (tag == "ROOM") {
                 std::string Name; std::getline(ss, Name, ';');
                 CheckTextField(Name, "RoomName");
+                if (tmp_rooms.find(Name) != tmp_rooms.end()) {
+                    throw InvalideArg{"room name already used [" + Name + "]"};
+                }
                 std::string Capacity; std::getline(ss, Capacity, ';');
                 tmp_rooms[Name] = std::make_unique<Room>(Name, ConvertToSizeT(Capacity, "Capacity"));
             } else if (tag == "EVENT") {
@@ -163,7 +167,8 @@ void Data::Load(App& TargetApp) {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
         } catch (std::exception &e) {
-            std::cerr << "[Error] line " << LineNumber << " : " << e.what() << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << LineNumber << " : " << e.what() << "\n";
+            ErrorCount++;
         }
     }
 
@@ -175,12 +180,14 @@ void Data::Load(App& TargetApp) {
         auto EventIt = tmp_events.find(tmp_event_name);
         if (EventIt == tmp_events.end()) {
             std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
+            ErrorCount++;
             continue;
         }
         try {
             EventIt->second.second->RegisterBooking(std::move(tmp_booking));
         } catch (const BookingError& Error) {
-            std::cerr << "[Error] " << Error.what() << ". Skiped\n";
+            std::cerr << "[Error] " << Error.what() << "\n";
+            ErrorCount++;
         }
     }
 
@@ -188,22 +195,30 @@ void Data::Load(App& TargetApp) {
         auto RoomFind = tmp_rooms.find(Value.first);
         if (RoomFind == tmp_rooms.end()) {
             std::cerr << "[Error] unknown room: " << Value.first << "\n";
+            ErrorCount++;
             continue;
         }
         try {
             RoomFind->second->RegisterEvent(std::move(Value.second));
         } catch (const InvalideArg& Error) {
             std::cerr << "[Error] " << Error.what() << "\n";
+            ErrorCount++;
         }
     }
-    
+
+    // A wrong file must never give a half-loaded programme
+    if (ErrorCount > 0) {
+        std::cerr << "[Error] " << ErrorCount << " error(s) in " << m_Filepath << ", nothing loaded.\n";
+        return false;
+    }
+
     for (auto& [Key, Value] : tmp_rooms) {
         TargetApp.AddRoom(std::move(Value));
     }
+    return true;
 }
 
 bool Data::Save(const App& TargetApp){
-    std::cout << "Sauvegarde dans " << m_Filepath << "...\n";
     std::ofstream OutputFile;
     try {
         OutputFile.open(m_Filepath);
@@ -233,6 +248,5 @@ bool Data::Save(const App& TargetApp){
         std::cerr << "[Error] " << e.what() << "\n";
         return false;
     }
-    std::cout << "[Info] Save done.\n";
     return true;
 };

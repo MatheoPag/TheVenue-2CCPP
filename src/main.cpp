@@ -7,17 +7,20 @@
 #include <windows.h>
 #endif
 
-int main()
+int main(int argc, char* argv[])
 {
     #ifdef _WIN32
         SetConsoleOutputCP(CP_UTF8);
         SetConsoleCP(CP_UTF8);
     #endif
 
-    std::unique_ptr<Data> data = std::make_unique<Data>("save.txt");
+    const std::string SaveFile = argc > 1 ? argv[1] : "save.txt";
+    std::unique_ptr<Data> data = std::make_unique<Data>(SaveFile);
     std::unique_ptr<App> app = std::make_unique<App>(*data);
 
-    app->LoadData();
+    if (!app->LoadData()) {
+        return 1;
+    }
     app->Run();
     app->SaveProgramme();
     return 0;

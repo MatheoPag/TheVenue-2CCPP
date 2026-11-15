@@ -26,7 +26,7 @@ public:
     explicit App(Data& DataManager);
     void LoginAdmin();
     void SaveProgramme();
-    void LoadData();
+    bool LoadData();
     void Run();
     void Display();
     void LogoAffichage();

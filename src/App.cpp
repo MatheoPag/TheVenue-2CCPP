@@ -31,8 +31,8 @@ void App::SaveProgramme() {
     m_Data.Save(*this);
 }
 
-void App::LoadData() {
-    m_Data.Load(*this);
+bool App::LoadData() {
+    return m_Data.Load(*this);
 }
 
 void App::LogoAffichage(){
