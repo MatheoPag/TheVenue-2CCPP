@@ -27,9 +27,7 @@ public:
     std::string GetParameter(const std::string& Name) const override;
     bool SetParameter(const std::string& Name, const std::string& Value) override;
     bool IsSavedAsMinutes(const std::string& Name) const override;
-    void Display() const override;
     std::string GetType() const override;
     std::string GetExtraRawInfos() const override;
-    void PlayDisplay() const;
     std::string GetDetail() const override;
 };

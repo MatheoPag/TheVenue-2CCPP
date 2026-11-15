@@ -28,7 +28,6 @@ public:
     void SaveProgramme();
     bool LoadData();
     void Run();
-    void Display();
     void LogoAffichage();
     void ShowMenu();
     std::vector<std::pair<Room*,Event*>> ShowProgramme(bool Detailed);

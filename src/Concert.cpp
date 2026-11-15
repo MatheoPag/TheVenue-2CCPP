@@ -62,8 +62,6 @@ bool Concert::IsSavedAsMinutes(const std::string& Name) const {
     return Name == "SoundCheckStart" || Name == "SoundCheckDuration" || Event::IsSavedAsMinutes(Name);
 }
 
-void Concert::Display() const {}
-
 // The room is busy from the start of the sound check, not only during the show
 std::size_t Concert::GetOccupiedStart() const { return m_SoundCheckTime; }
 
