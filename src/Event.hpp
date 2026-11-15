@@ -34,7 +34,6 @@ class Event {
         virtual std::size_t GetOccupiedStart() const;
         // Minute at which the room is free again
         std::size_t GetOccupiedEnd() const;
-        void EventDisplay() const;
         std::size_t GetDuration() const;
         const std::string& GetName() const;
         const std::string& GetDate() const;
@@ -53,7 +52,6 @@ class Event {
         virtual bool SetParameter(const std::string& Name, const std::string& Value);
         virtual bool IsSavedAsMinutes(const std::string& Name) const;
         bool SetSavedValue(const std::string& Name, const std::string& RawValue);
-        virtual void Display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
 

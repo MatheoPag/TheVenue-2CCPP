@@ -163,12 +163,6 @@ std::size_t Event::GetBookingCount() const {
     return m_Bookings.size(); 
 }
 
-void Event::EventDisplay() const {
-    std::cout << m_Date << " " << m_StartTime << "\n";
-    std::cout << "  " << m_Name << "   " << m_Price << " EUR\n";
-    std::cout << "  " << m_Bookings.size() << " / " << m_NbSeats << " seats\n";
-}
-
 std::size_t Event::GetDuration() const {
     return m_Duration;
 }

@@ -46,8 +46,6 @@ bool Screening::SetParameter(const std::string& Name, const std::string& Value) 
     return true;
 }
 
-void Screening::Display() const {}
-
 std::string Screening::GetType() const { return "SCREENING"; }
 
 std::string Screening::GetExtraRawInfos() const {

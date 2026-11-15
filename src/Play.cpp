@@ -1,7 +1,6 @@
 #include "Play.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
-#include <iostream>
 
 Play::Play() : Event{}, m_IntervalAfterAct{0}, m_IntervalDuration{0}, m_ActCount{0} {}
 
@@ -68,21 +67,9 @@ bool Play::IsSavedAsMinutes(const std::string& Name) const {
     return Name == "IntervalDuration" || Event::IsSavedAsMinutes(Name);
 }
 
-void Play::Display() const {
-    std::cout << "[Play]\n";
-    EventDisplay();
-    PlayDisplay();
-    std::cout << "\n";
-}
-
 std::string Play::GetType() const { return "PLAY"; }
 std::string Play::GetExtraRawInfos() const {
     return ";" + std::to_string(m_ActCount) + ";" + std::to_string(m_IntervalAfterAct) + ";" + std::to_string(m_IntervalDuration);
-}
-
-void Play::PlayDisplay() const {
-    std::cout << "  " << GetDuration() << " min, interval after act "
-              << m_IntervalAfterAct << "\n";
 }
 
 std::string Play::GetDetail() const{

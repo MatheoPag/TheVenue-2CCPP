@@ -2,6 +2,7 @@
 # EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration
 # EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration
 # EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating
+# EVENT;WORKSHOP;Room;Name;Date;StartTime;Duration;Price;SellableSeats;Host;Level;SetupDuration
 # BOOKING;FirstName;LastName;EventName
 
 ROOM;Screen 1;120
@@ -22,3 +23,7 @@ BOOKING;Ines;Leroy;Acoustic Live
 EVENT;CONCERT;Studio;Private Show;2026-12-17;1200;60;50.00;2;Jazz;1140;30
 BOOKING;Arthur;Laurent;Private Show
 BOOKING;Manon;Garcia;Private Show
+EVENT;WORKSHOP;Studio;Pottery;2026-12-16;600;120;25.00;12;Lea Roux;BEGINNER;30
+BOOKING;Tom;Petit;Pottery
+BOOKING;Sarah;Lefebvre;Pottery
+BOOKING;Hugo;Thomas;Pottery

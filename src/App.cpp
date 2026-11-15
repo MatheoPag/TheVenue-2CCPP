@@ -7,6 +7,7 @@
 #include "Concert.hpp"
 #include "Play.hpp"
 #include "Screening.hpp"
+#include "Workshop.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -16,12 +17,13 @@
 #include <map>
 #include <limits>
 
-// One empty event per type that can be created: a new type only has to be added here and in MakeEvent
+// One empty event per type that can be created.
 std::vector<std::unique_ptr<Event>> GetEventTypes() {
     std::vector<std::unique_ptr<Event>> Types;
     Types.push_back(std::make_unique<Concert>());
     Types.push_back(std::make_unique<Play>());
     Types.push_back(std::make_unique<Screening>());
+    Types.push_back(std::make_unique<Workshop>());
     return Types;
 }
 
@@ -75,7 +77,7 @@ void App::Run() {
 }
 
 void App::LoginAdmin() {
-    std::string LoginMDP = "1234"; 
+    std::string LoginMDP = "CODE"; 
     std::string Login ;
     std::cout << "Veuillez rentré le mots de passe : " ;
     std::cin >> Login;
@@ -549,7 +551,7 @@ void App::ManageEvents() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 3);
+        IntChoice = ConvertInputToInt(Choice, 4);
     };
 
     switch (IntChoice) {
