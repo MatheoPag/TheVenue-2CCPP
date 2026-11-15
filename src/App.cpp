@@ -4,6 +4,9 @@
 #include "Utils.hpp"
 #include "Room.hpp"
 #include "Event.hpp"
+#include "Concert.hpp"
+#include "Play.hpp"
+#include "Screening.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -11,6 +14,16 @@
 #include <memory>
 #include <iostream>
 #include <map>
+#include <limits>
+
+// One empty event per type that can be created: a new type only has to be added here and in MakeEvent
+std::vector<std::unique_ptr<Event>> GetEventTypes() {
+    std::vector<std::unique_ptr<Event>> Types;
+    Types.push_back(std::make_unique<Concert>());
+    Types.push_back(std::make_unique<Play>());
+    Types.push_back(std::make_unique<Screening>());
+    return Types;
+}
 
 App::App(Data& DataManager) : m_Data{DataManager} {}
 
@@ -61,7 +74,7 @@ void App::Run() {
 }
 
 void App::LoginAdmin() {
-    std::string LoginMDP = "Soleil123"; // il est méga sécure mon mdp t'a vue 
+    std::string LoginMDP = "Soleil123"; 
     std::string Login ;
     std::cout << "Veuillez rentré le mots de passe : " ;
     std::cin >> Login;
@@ -148,7 +161,6 @@ std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
 std::vector<std::pair<Room*,Event*>> App::ShowProgramme(bool Detailed) {
     std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(!Detailed);
 
-    // Afficahge (manque les couleurs)
     std::cout << "\033[33mProgramme\033[0m\n\n";
     for (size_t i=0; i < Entries.size(); i++) {
         const std::pair<Room*,Event*> E = Entries[i];
@@ -224,6 +236,7 @@ void App::BookSeats() {
 
 
 void App::AdminMenu() {
+    ClearScreen();
     std::cout << "\033[33mMenu ADMIN\033[0m" << "\n\n";
 
     std::cout << "Que voulez vous faire ?\n"
@@ -363,7 +376,7 @@ void App::ModifiEvent(){
     Room& CurrentRoom = *Entries[EventIndex-1].first;
     const Event& CurrentEvent = *Entries[EventIndex-1].second;
 
-    std::map<std::string, std::string> NewValues = EventForm(CurrentEvent);
+    std::map<std::string, std::string> NewValues = EventForm(CurrentEvent, true);
     if (NewValues.empty()) {
         std::cout << "Aucune modification effectuée.\n";
         return;
@@ -401,7 +414,67 @@ void App::ModifiEvent(){
 }
 
 void App::CreationEvent() {
+    std::vector<std::unique_ptr<Room>>& Rooms = this->GetAndShowRooms();
+    if (Rooms.empty()) {
+        return;
+    }
+    int RoomIndex = 0;
+    while (RoomIndex == 0) {
+        std::cout << "Dans quelle salle voulez-vous créer l'événement ? [or 'q' to quit] : ";
+        std::string StrRoomIndex;
+        std::cin >> StrRoomIndex;
+        if (StrRoomIndex == "q"){
+            return;
+        }
+        RoomIndex = ConvertInputToInt(StrRoomIndex, Rooms.size());
+    }
+    Room& TargetRoom = *Rooms[RoomIndex-1];
 
+    std::vector<std::unique_ptr<Event>> Types = GetEventTypes();
+    std::cout << "\nQuel type d'événement ?\n";
+    for (size_t i = 0; i < Types.size(); i++) {
+        std::cout << "\t\033[36m" << i+1 << ".\033[0m " << Types[i]->GetType() << "\n";
+    }
+    int TypeIndex = 0;
+    while (TypeIndex == 0) {
+        std::cout << "Votre choix : ";
+        std::string Choice;
+        std::cin >> Choice;
+        TypeIndex = ConvertInputToInt(Choice, Types.size());
+    }
+    std::cout << "\n";
+
+    std::unique_ptr<Event> Candidate = std::move(Types[TypeIndex-1]);
+    std::map<std::string, std::string> Values = EventForm(*Candidate, false);
+
+    try {
+        for (const auto& [Name, Value] : Values) {
+            if (!Candidate->SetParameter(Name, Value)) {
+                throw InvalideArg{"unknown parameter [" + Name + "]"};
+            }
+        }
+        ValidateEvent(TargetRoom, *Candidate, nullptr);
+
+        std::cout << "Nouvel événement [" << Candidate->GetType() << "] dans la salle " << TargetRoom.GetName() << " :\n";
+        for (const std::string& Name : Candidate->GetParameters()) {
+            std::cout << "  " << Name << " : " << Candidate->GetParameter(Name) << "\n";
+        }
+        std::string Confirm;
+        while (Confirm != "y" && Confirm != "n") {
+            std::cout << "\nConfirmer la création ? [y or n] : ";
+            std::cin >> Confirm;
+        }
+        if (Confirm == "n") {
+            std::cout << "Création annulée.\n";
+            return;
+        }
+
+        TargetRoom.RegisterEvent(std::move(Candidate));
+        std::cout << "Événement créé.\n";
+        this->SaveProgramme();
+    } catch (const InvalideArg& Error) {
+        std::cerr << "[Error] " << Error.what() << "\nCréation annulée.\n";
+    }
 }
 
 void App::ManageEvents() {
