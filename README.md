@@ -15,7 +15,7 @@ L'application propose les fonctionnalités suivantes :
 - **Gestion des salles :** créer et modifier des salles avec des capacités d'accueil différentes.
 - **Gestion des événements :** créer et modifier des événements, en vérifiant les règles de chaque type, l'unicité du nom, la capacité de la salle et l'absence de chevauchement horaire dans une même salle.
 - **Administration :** accès aux fonctionnalités de gestion protégé par un mot de passe.
-- **Statistiques :** salles et types d'événements les plus sollicités, chiffre d'affaires par salle, avec classement, moyenne, minimum et maximum.
+- **Statistiques :** salles et types d'événements les plus sollicités, chiffre d'affaires par salle, avec classement, moyenne, minimum, maximum et total (dont le total des recettes).
 - **Persistance des données :** sauvegarde automatique dans `save.txt` après chaque modification et à la fermeture, puis rechargement au lancement suivant.
 - **Gestion des erreurs :** chaque saisie est vérifiée. Au chargement, toutes les erreurs du fichier de sauvegarde sont signalées (fichier et ligne), puis l'application s'arrête proprement sans rien charger : elle ne tourne jamais sur un programme à moitié chargé.
 - **Extensibilité :** ajout de nouveaux types d'événements grâce à une architecture orientée objet (héritage et polymorphisme).

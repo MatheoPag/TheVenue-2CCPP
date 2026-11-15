@@ -165,12 +165,16 @@ std::vector<std::pair<std::string, double>> App::ComputeRoomRevenue() const {
     return Result;
 }
 
-double App::Average(const std::vector<std::pair<std::string, double>>& Data) {
+double App::Total(const std::vector<std::pair<std::string, double>>& Data) {
     double Sum = 0;
-    for (const auto& Entry : Data) {
-        Sum += Entry.second;
+    for (size_t i = 0; i < Data.size(); i++) {
+        Sum += Data[i].second;
     }
-    return Sum / Data.size();
+    return Sum;
+}
+
+double App::Average(const std::vector<std::pair<std::string, double>>& Data) {
+    return Total(Data) / Data.size();
 }
 
 std::pair<std::string, double> App::Max(const std::vector<std::pair<std::string, double>>& Data) {
@@ -646,7 +650,8 @@ void App::ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std
         << "\t\033[36m2.\033[0m Average\n"
         << "\t\033[36m3.\033[0m Maximum\n"
         << "\t\033[36m4.\033[0m Minimum\n"
-        << "\t\033[36m5.\033[0m Retour\n"
+        << "\t\033[36m5.\033[0m Total des recettes\n"
+        << "\t\033[36m6.\033[0m Retour\n"
         << "\n";
 
         std::string Choice;
@@ -654,7 +659,7 @@ void App::ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std
         while (IntChoice == 0) {
             std::cout << "Votre choix : ";
             std::cin >> Choice;
-            IntChoice = ConvertInputToInt(Choice, 5);
+            IntChoice = ConvertInputToInt(Choice, 6);
         }
 
         ClearScreen();
@@ -680,6 +685,9 @@ void App::ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std
                 break;
             }
             case 5:
+                std::cout << "Total : \033[32m" << Total(Data) << " " << Unit << "\033[0m\n\n";
+                break;
+            case 6:
                 InDetail = false;
                 break;
             default:
