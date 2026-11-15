@@ -77,7 +77,7 @@ void App::Run() {
 }
 
 void App::LoginAdmin() {
-    std::string LoginMDP = "1234"; 
+    std::string LoginMDP = "CODE"; 
     std::string Login ;
     std::cout << "Veuillez rentré le mots de passe : " ;
     std::cin >> Login;
