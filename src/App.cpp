@@ -17,7 +17,6 @@
 #include <map>
 #include <limits>
 
-// One empty event per type that can be created.
 std::vector<std::unique_ptr<Event>> GetEventTypes() {
     std::vector<std::unique_ptr<Event>> Types;
     Types.push_back(std::make_unique<Concert>());
