@@ -67,7 +67,6 @@ void App::LogoAffichage(){
 }
 
 void App::Run() {
-    this->Describe();
     ClearScreen();
     this->LogoAffichage();
     while (m_Running) {
