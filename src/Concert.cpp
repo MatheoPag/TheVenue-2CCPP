@@ -22,41 +22,41 @@ void Concert::CheckConcertRules() const {
     }
 }
 
-void Concert::validate() const {
-    Event::validate();
+void Concert::Validate() const {
+    Event::Validate();
     CheckConcertRules();
 }
 
-std::unique_ptr<Event> Concert::clone() const { return std::make_unique<Concert>(*this); }
+std::unique_ptr<Event> Concert::Clone() const { return std::make_unique<Concert>(*this); }
 
-std::vector<std::string> Concert::getParameters() const {
-    std::vector<std::string> Parameters = Event::getParameters();
+std::vector<std::string> Concert::GetParameters() const {
+    std::vector<std::string> Parameters = Event::GetParameters();
     Parameters.insert(Parameters.end(), {"MusicGenre", "SoundCheckStart", "SoundCheckDuration"});
     return Parameters;
 }
 
-std::string Concert::getParameter(const std::string& name) const {
-    if (name == "MusicGenre") { return m_MusicType; }
-    if (name == "SoundCheckStart") { return MinutesToHour(m_SoundCheckTime); }
-    if (name == "SoundCheckDuration") { return MinutesToHour(m_SoundCheckDuration); }
-    return Event::getParameter(name);
+std::string Concert::GetParameter(const std::string& Name) const {
+    if (Name == "MusicGenre") { return m_MusicType; }
+    if (Name == "SoundCheckStart") { return MinutesToHour(m_SoundCheckTime); }
+    if (Name == "SoundCheckDuration") { return MinutesToHour(m_SoundCheckDuration); }
+    return Event::GetParameter(Name);
 }
 
-bool Concert::setParameter(const std::string& name, const std::string& value) {
-    if (name == "MusicGenre") {
-        CheckTextField(value, name);
-        m_MusicType = value;
-    } else if (name == "SoundCheckStart") {
-        m_SoundCheckTime = HourToMinutes(value, name);
-    } else if (name == "SoundCheckDuration") {
-        m_SoundCheckDuration = HourToMinutes(value, name);
+bool Concert::SetParameter(const std::string& Name, const std::string& Value) {
+    if (Name == "MusicGenre") {
+        CheckTextField(Value, Name);
+        m_MusicType = Value;
+    } else if (Name == "SoundCheckStart") {
+        m_SoundCheckTime = HourToMinutes(Value, Name);
+    } else if (Name == "SoundCheckDuration") {
+        m_SoundCheckDuration = HourToMinutes(Value, Name);
     } else {
-        return Event::setParameter(name, value);
+        return Event::SetParameter(Name, Value);
     }
     return true;
 }
 
-void Concert::display() const {}
+void Concert::Display() const {}
 
 // The room is busy from the start of the sound check, not only during the show
 std::size_t Concert::GetOccupiedStart() const { return m_SoundCheckTime; }

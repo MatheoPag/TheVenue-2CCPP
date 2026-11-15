@@ -10,11 +10,11 @@ private:
     std::string m_FirstName;
     std::string m_LastName;
 public:
-    Booking(const std::string &firstname, const std::string &lastname);
-    Booking& operator=(const Booking& other);
+    Booking(const std::string &Firstname, const std::string &Lastname);
+    Booking& operator=(const Booking& Other);
     const std::string GetName() const;
     void Describe() const;
     std::string GetRawInfos(const std::string& EventName) const;
 };
 
-std::tuple<int, std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& programmeList);
+std::tuple<int, std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& ProgrammeList);

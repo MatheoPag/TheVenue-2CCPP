@@ -17,34 +17,34 @@ void Screening::CheckScreeningRules() const {
     }
 }
 
-void Screening::validate() const {
-    Event::validate();
+void Screening::Validate() const {
+    Event::Validate();
     CheckScreeningRules();
 }
 
-std::unique_ptr<Event> Screening::clone() const { return std::make_unique<Screening>(*this); }
+std::unique_ptr<Event> Screening::Clone() const { return std::make_unique<Screening>(*this); }
 
-std::vector<std::string> Screening::getParameters() const {
-    std::vector<std::string> Parameters = Event::getParameters();
+std::vector<std::string> Screening::GetParameters() const {
+    std::vector<std::string> Parameters = Event::GetParameters();
     Parameters.push_back("AgeRating");
     return Parameters;
 }
 
-std::string Screening::getParameter(const std::string& name) const {
-    if (name == "AgeRating") { return std::to_string(m_AgeRating); }
-    return Event::getParameter(name);
+std::string Screening::GetParameter(const std::string& Name) const {
+    if (Name == "AgeRating") { return std::to_string(m_AgeRating); }
+    return Event::GetParameter(Name);
 }
 
-bool Screening::setParameter(const std::string& name, const std::string& value) {
-    if (name == "AgeRating") {
-        m_AgeRating = ConvertToSizeT(value, name);
+bool Screening::SetParameter(const std::string& Name, const std::string& Value) {
+    if (Name == "AgeRating") {
+        m_AgeRating = ConvertToSizeT(Value, Name);
     } else {
-        return Event::setParameter(name, value);
+        return Event::SetParameter(Name, Value);
     }
     return true;
 }
 
-void Screening::display() const {}
+void Screening::Display() const {}
 
 std::string Screening::GetType() const { return "SCREENING"; }
 

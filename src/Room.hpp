@@ -13,7 +13,7 @@ class Room {
         std::size_t m_Capacity;
         std::vector<std::unique_ptr<Event>> m_Events;
     public:
-        Room(const std::string& name, std::size_t capacity);
+        Room(const std::string& Name, std::size_t Capacity);
         void Describe() const;
         void CheckEvent(const Event& Candidate, const Event* Ignored = nullptr) const;
         void RegisterEvent(std::unique_ptr<Event> NewEvent);
@@ -24,7 +24,7 @@ class Room {
         const std::vector<std::unique_ptr<Event>>& GetEvents() const;
         void SetName(const std::string& NewName);
         void SetCapacity(const std::size_t& NewCapacity);
-        Room& operator=(const Room& other);
+        Room& operator=(const Room& Other);
 };
 
-std::pair<std::string, std::size_t> RoomForm (bool modified);
+std::pair<std::string, std::size_t> RoomForm (bool Modified);
