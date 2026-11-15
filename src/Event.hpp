@@ -51,6 +51,8 @@ class Event {
         virtual std::vector<std::string> GetParameters() const;
         virtual std::string GetParameter(const std::string& Name) const;
         virtual bool SetParameter(const std::string& Name, const std::string& Value);
+        virtual bool IsSavedAsMinutes(const std::string& Name) const;
+        bool SetSavedValue(const std::string& Name, const std::string& RawValue);
         virtual void Display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
@@ -62,3 +64,6 @@ class Event {
 };
 
 std::map<std::string, std::string> EventForm(const Event& Current, bool Modified);
+
+// One empty event per kind the application knows. A new kind is added here.
+std::vector<std::unique_ptr<Event>> GetEventTypes();

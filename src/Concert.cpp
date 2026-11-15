@@ -58,6 +58,10 @@ bool Concert::SetParameter(const std::string& Name, const std::string& Value) {
     return true;
 }
 
+bool Concert::IsSavedAsMinutes(const std::string& Name) const {
+    return Name == "SoundCheckStart" || Name == "SoundCheckDuration" || Event::IsSavedAsMinutes(Name);
+}
+
 void Concert::Display() const {}
 
 // The room is busy from the start of the sound check, not only during the show

@@ -64,6 +64,10 @@ bool Play::SetParameter(const std::string& Name, const std::string& Value) {
     return true;
 }
 
+bool Play::IsSavedAsMinutes(const std::string& Name) const {
+    return Name == "IntervalDuration" || Event::IsSavedAsMinutes(Name);
+}
+
 void Play::Display() const {
     std::cout << "[Play]\n";
     EventDisplay();

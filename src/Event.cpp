@@ -97,6 +97,17 @@ bool Event::SetParameter(const std::string& Name, const std::string& Value) {
     return true;
 }
 
+bool Event::IsSavedAsMinutes(const std::string& Name) const {
+    return Name == "StartTime" || Name == "Duration";
+}
+
+bool Event::SetSavedValue(const std::string& Name, const std::string& RawValue) {
+    if (IsSavedAsMinutes(Name)) {
+        return SetParameter(Name, MinutesToHour(ConvertToSizeT(RawValue, Name)));
+    }
+    return SetParameter(Name, RawValue);
+}
+
 Event& Event::operator=(const Event& Other) {
     if (this == &Other) { return *this; }
 	m_Name = Other.m_Name;
