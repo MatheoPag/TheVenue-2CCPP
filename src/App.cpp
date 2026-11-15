@@ -93,13 +93,49 @@ void App::LoginAdmin() {
     }
 }
 
+void App::ShowEvent(const std::pair<Room*, Event*>& E) const {
+    std::cout << "\033[36m" << E.second->GetDate() << "\033[0m  " << MinutesToHour(E.second->GetStartTime())
+            << "     " << E.first->GetName() << "\n";
+    std::cout << "  [" << E.second->GetType() << "] " << E.second->GetName() << "\n";
+    std::cout << "  " << E.second->GetDetail() << "\n";
+    std::cout << "  Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
+    std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m \n";
+    std::cout << "  Places : " << E.second->GetBookingCount()
+            << " / " << E.second->GetNbSeats() << "\n\n";
+}
+
+void App::FindEvent() {
+    std::string Title;
+    std::cout << "Titre exact de l'événement : ";
+    std::cin >> Title;
+
+    std::vector<std::pair<Room*, Event*>> Entries = this->GetAndSortEvent(false);
+
+    ClearScreen();
+    bool Found = false;
+    for (const auto& E : Entries) {
+        if (E.second->GetName() == Title) {
+            if (!Found) {
+                std::cout << "\033[33mRésultat\033[0m\n\n";
+            }
+            this->ShowEvent(E);
+            Found = true;
+        }
+    }
+
+    if (!Found) {
+        std::cout << "Aucun événement avec le titre [" << Title << "].\n\n";
+    }
+}
+
 void App::ShowMenu() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
     << "\t\033[36m1.\033[0m Afficher le programme\n"
     << "\t\033[36m2.\033[0m Réserver une place\n"
-    << "\t\033[36m3.\033[0m Administration\n"
-    << "\t\033[36m4.\033[0m Quitter\n"
+    << "\t\033[36m3.\033[0m Rechercher Par Titre\n"
+    << "\t\033[36m4.\033[0m Administration\n"
+    << "\t\033[36m5.\033[0m Quitter\n"
     << "\n";
 
     std::string Choice;
@@ -107,7 +143,7 @@ void App::ShowMenu() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 4);
+        IntChoice = ConvertInputToInt(Choice, 5);
     };
 
     switch (IntChoice) {
@@ -121,9 +157,13 @@ void App::ShowMenu() {
             break;
         case 3 :
             ClearScreen();
-            LoginAdmin();
+            this->FindEvent();
             break;
         case 4 :
+            ClearScreen();
+            LoginAdmin();
+            break;
+        case 5 :
             std::cout << "Au revoir !\n";
             m_Running = false;
             break;
