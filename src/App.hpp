@@ -51,6 +51,7 @@ public:
     void CreationEvent();
     void ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std::string, double>> Data, const std::string& Unit);
 
+    static double Total(const std::vector<std::pair<std::string, double>>& Data);
     static double Average(const std::vector<std::pair<std::string, double>>& Data);
     static std::pair<std::string, double> Max(const std::vector<std::pair<std::string, double>>& Data);
     static std::pair<std::string, double> Min(const std::vector<std::pair<std::string, double>>& Data);
