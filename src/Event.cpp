@@ -19,10 +19,10 @@ Event::Event(const std::string& Name, const std::string& EventDate, std::size_t 
     CheckEventRules();
 }
 
-Event::Event(const Event& other)
-    : m_Name{other.m_Name}, m_Date{other.m_Date}, m_Duration{other.m_Duration},
-        m_Price{other.m_Price}, m_StartTime{other.m_StartTime}, m_NbSeats{other.m_NbSeats} {
-    for (const auto& BookingPtr : other.m_Bookings) {
+Event::Event(const Event& Other)
+    : m_Name{Other.m_Name}, m_Date{Other.m_Date}, m_Duration{Other.m_Duration},
+        m_Price{Other.m_Price}, m_StartTime{Other.m_StartTime}, m_NbSeats{Other.m_NbSeats} {
+    for (const auto& BookingPtr : Other.m_Bookings) {
         m_Bookings.push_back(std::make_unique<Booking>(*BookingPtr));
     }
 }
@@ -52,60 +52,60 @@ void Event::CheckEventRules() const {
     }
 }
 
-void Event::validate() const {
+void Event::Validate() const {
     CheckEventRules();
 }
 
-std::vector<std::string> Event::getParameters() const {
+std::vector<std::string> Event::GetParameters() const {
     return {"Name", "Date", "StartTime", "Duration", "Price", "SellableSeats"};
 }
 
-std::string Event::getParameter(const std::string& name) const {
-    if (name == "Name") { return m_Name; }
-    if (name == "Date") { return m_Date; }
-    if (name == "StartTime") { return MinutesToHour(m_StartTime); }
-    if (name == "Duration") { return MinutesToHour(m_Duration); }
-    if (name == "Price") {
+std::string Event::GetParameter(const std::string& Name) const {
+    if (Name == "Name") { return m_Name; }
+    if (Name == "Date") { return m_Date; }
+    if (Name == "StartTime") { return MinutesToHour(m_StartTime); }
+    if (Name == "Duration") { return MinutesToHour(m_Duration); }
+    if (Name == "Price") {
         std::stringstream Price;
         Price << std::fixed << std::setprecision(2) << m_Price;
         return Price.str();
     }
-    if (name == "SellableSeats") { return std::to_string(m_NbSeats); }
-    throw InvalideArg{"unknown parameter [" + name + "]"};
+    if (Name == "SellableSeats") { return std::to_string(m_NbSeats); }
+    throw InvalideArg{"unknown parameter [" + Name + "]"};
 }
 
-bool Event::setParameter(const std::string& name, const std::string& value) {
-    if (name == "Name") {
-        CheckTextField(value, name);
-        m_Name = value;
-    } else if (name == "Date") {
-        CheckDate(value, name);
-        m_Date = value;
-    } else if (name == "StartTime") {
-        m_StartTime = HourToMinutes(value, name);
-    } else if (name == "Duration") {
-        m_Duration = HourToMinutes(value, name);
-    } else if (name == "Price") {
-        m_Price = ConvertToPrice(value, name);
-    } else if (name == "SellableSeats") {
-        m_NbSeats = ConvertToSizeT(value, name);
+bool Event::SetParameter(const std::string& Name, const std::string& Value) {
+    if (Name == "Name") {
+        CheckTextField(Value, Name);
+        m_Name = Value;
+    } else if (Name == "Date") {
+        CheckDate(Value, Name);
+        m_Date = Value;
+    } else if (Name == "StartTime") {
+        m_StartTime = HourToMinutes(Value, Name);
+    } else if (Name == "Duration") {
+        m_Duration = HourToMinutes(Value, Name);
+    } else if (Name == "Price") {
+        m_Price = ConvertToPrice(Value, Name);
+    } else if (Name == "SellableSeats") {
+        m_NbSeats = ConvertToSizeT(Value, Name);
     } else {
         return false;
     }
     return true;
 }
 
-Event& Event::operator=(const Event& other) {
-    if (this == &other) { return *this; }
-	m_Name = other.m_Name;
-	m_Date = other.m_Date;
-	m_Duration = other.m_Duration;
-	m_Price = other.m_Price;
-	m_StartTime = other.m_StartTime;
-	m_NbSeats = other.m_NbSeats;
+Event& Event::operator=(const Event& Other) {
+    if (this == &Other) { return *this; }
+	m_Name = Other.m_Name;
+	m_Date = Other.m_Date;
+	m_Duration = Other.m_Duration;
+	m_Price = Other.m_Price;
+	m_StartTime = Other.m_StartTime;
+	m_NbSeats = Other.m_NbSeats;
 
 	m_Bookings.clear();
-	for (const auto& booking : other.m_Bookings) {
+	for (const auto& booking : Other.m_Bookings) {
         m_Bookings.push_back(std::make_unique<Booking>(*booking));
     }
 	return *this;
@@ -150,7 +150,7 @@ std::size_t Event::GetBookingCount() const {
     return m_Bookings.size(); 
 }
 
-void Event::eventDisplay() const {
+void Event::EventDisplay() const {
     std::cout << m_Date << " " << m_StartTime << "\n";
     std::cout << "  " << m_Name << "   " << m_Price << " EUR\n";
     std::cout << "  " << m_Bookings.size() << " / " << m_NbSeats << " seats\n";
@@ -176,8 +176,8 @@ std::string Event::GetRawInfos(const std::string& RoomName) const {
 }
 std::map<std::string, std::string> EventForm(const Event& Current) {
     std::map<std::string, std::string> NewValues;
-    for (const std::string& Name : Current.getParameters()) {
-        const std::string CurrentValue = Current.getParameter(Name);
+    for (const std::string& Name : Current.GetParameters()) {
+        const std::string CurrentValue = Current.GetParameter(Name);
         std::string Choice;
         std::cout << "Voulez vous modifier " << Name << " [" << CurrentValue << "] ? [y or else for no] : ";
         std::cin >> Choice;

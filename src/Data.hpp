@@ -9,8 +9,8 @@ class Data {
         std::string m_Filepath;
         bool SaveExist();
     public:
-        explicit Data(const std::string& filepath);
-        void load(App& app);
-        bool save(const App& app);
-        void InitSave(App& app);
+        explicit Data(const std::string& Filepath);
+        void Load(App& TargetApp);
+        bool Save(const App& TargetApp);
+        void InitSave(App& TargetApp);
 };

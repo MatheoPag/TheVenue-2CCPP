@@ -86,7 +86,7 @@ std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istr
     throw UnknownTypeError{"unknown item type: " + Type};
 }
 
-Data::Data(const std::string& filepath) : m_Filepath{filepath} {
+Data::Data(const std::string& Filepath) : m_Filepath{Filepath} {
     
 }
 
@@ -94,7 +94,7 @@ bool Data::SaveExist() {
     return std::filesystem::exists(m_Filepath);
 }
 
-void Data::InitSave(App& app){
+void Data::InitSave(App& TargetApp){
     std::ofstream output_file;
     try {
         output_file.open(m_Filepath);
@@ -107,17 +107,17 @@ void Data::InitSave(App& app){
         while (NewRoomInfos == std::make_pair(std::string(""), std::size_t(0))) {
             NewRoomInfos = RoomForm(false);
         }
-        app.AddRoom(std::make_unique<Room>(NewRoomInfos.first, NewRoomInfos.second));
+        TargetApp.AddRoom(std::make_unique<Room>(NewRoomInfos.first, NewRoomInfos.second));
 
-        this->save(app);
+        this->Save(TargetApp);
     } catch (std::exception &e) {
         std::cerr << e.what() << "\n";
     }
 }
 
-void Data::load(App& app) {
+void Data::Load(App& TargetApp) {
     if (!SaveExist()) {
-        this->InitSave(app);
+        this->InitSave(TargetApp);
         return;
     }
 
@@ -140,10 +140,10 @@ void Data::load(App& app) {
             std::string tag;
             std::getline(ss, tag, ';');
             if (tag == "ROOM") {
-                std::string name; std::getline(ss, name, ';');
-                CheckTextField(name, "RoomName");
+                std::string Name; std::getline(ss, Name, ';');
+                CheckTextField(Name, "RoomName");
                 std::string Capacity; std::getline(ss, Capacity, ';');
-                tmp_rooms[name] = std::make_unique<Room>(name, ConvertToSizeT(Capacity, "Capacity"));
+                tmp_rooms[Name] = std::make_unique<Room>(Name, ConvertToSizeT(Capacity, "Capacity"));
             } else if (tag == "EVENT") {
                 auto [EventName, RoomName, EventObj] = MakeEvent(ss);
                 // Bookings find their event by name, so two events cannot share a name
@@ -198,11 +198,11 @@ void Data::load(App& app) {
     }
     
     for (auto& [Key, Value] : tmp_rooms) {
-        app.AddRoom(std::move(Value));
+        TargetApp.AddRoom(std::move(Value));
     }
 }
 
-bool Data::save(const App& app){
+bool Data::Save(const App& TargetApp){
     std::cout << "Sauvegarde dans " << m_Filepath << "...\n";
     std::ofstream OutputFile;
     try {
@@ -217,7 +217,7 @@ bool Data::save(const App& app){
                     << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
                     << "# BOOKING;FirstName;LastName;EventName\n\n";
 
-        for (const std::unique_ptr<Room>& Rooms : app.GetRooms()) {
+        for (const std::unique_ptr<Room>& Rooms : TargetApp.GetRooms()) {
             if (!Rooms) {
                 std::cerr << "[Error] empty room skipped.\n";
                 continue;

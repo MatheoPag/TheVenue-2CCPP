@@ -18,7 +18,7 @@ int main()
     std::unique_ptr<App> app = std::make_unique<App>(*data);
 
     app->LoadData();
-    app->run();
+    app->Run();
     app->SaveProgramme();
     return 0;
 }

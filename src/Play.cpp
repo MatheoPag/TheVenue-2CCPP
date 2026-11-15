@@ -29,43 +29,43 @@ void Play::CheckPlayRules() const {
     }
 }
 
-void Play::validate() const {
-    Event::validate();
+void Play::Validate() const {
+    Event::Validate();
     CheckPlayRules();
 }
 
-std::unique_ptr<Event> Play::clone() const { return std::make_unique<Play>(*this); }
+std::unique_ptr<Event> Play::Clone() const { return std::make_unique<Play>(*this); }
 
-std::vector<std::string> Play::getParameters() const {
-    std::vector<std::string> Parameters = Event::getParameters();
+std::vector<std::string> Play::GetParameters() const {
+    std::vector<std::string> Parameters = Event::GetParameters();
     Parameters.insert(Parameters.end(), {"ActCount", "IntervalAfterAct", "IntervalDuration"});
     return Parameters;
 }
 
-std::string Play::getParameter(const std::string& name) const {
-    if (name == "ActCount") { return std::to_string(m_ActCount); }
-    if (name == "IntervalAfterAct") { return std::to_string(m_IntervalAfterAct); }
-    if (name == "IntervalDuration") { return MinutesToHour(m_IntervalDuration); }
-    return Event::getParameter(name);
+std::string Play::GetParameter(const std::string& Name) const {
+    if (Name == "ActCount") { return std::to_string(m_ActCount); }
+    if (Name == "IntervalAfterAct") { return std::to_string(m_IntervalAfterAct); }
+    if (Name == "IntervalDuration") { return MinutesToHour(m_IntervalDuration); }
+    return Event::GetParameter(Name);
 }
 
-bool Play::setParameter(const std::string& name, const std::string& value) {
-    if (name == "ActCount") {
-        m_ActCount = ConvertToSizeT(value, name);
-    } else if (name == "IntervalAfterAct") {
-        m_IntervalAfterAct = ConvertToSizeT(value, name);
-    } else if (name == "IntervalDuration") {
-        m_IntervalDuration = HourToMinutes(value, name);
+bool Play::SetParameter(const std::string& Name, const std::string& Value) {
+    if (Name == "ActCount") {
+        m_ActCount = ConvertToSizeT(Value, Name);
+    } else if (Name == "IntervalAfterAct") {
+        m_IntervalAfterAct = ConvertToSizeT(Value, Name);
+    } else if (Name == "IntervalDuration") {
+        m_IntervalDuration = HourToMinutes(Value, Name);
     } else {
-        return Event::setParameter(name, value);
+        return Event::SetParameter(Name, Value);
     }
     return true;
 }
 
-void Play::display() const {
+void Play::Display() const {
     std::cout << "[Play]\n";
-    eventDisplay();
-    playDisplay();
+    EventDisplay();
+    PlayDisplay();
     std::cout << "\n";
 }
 
@@ -74,7 +74,7 @@ std::string Play::GetExtraRawInfos() const {
     return ";" + std::to_string(m_ActCount) + ";" + std::to_string(m_IntervalAfterAct) + ";" + std::to_string(m_IntervalDuration);
 }
 
-void Play::playDisplay() const {
+void Play::PlayDisplay() const {
     std::cout << "  " << GetDuration() << " min, interval after act "
               << m_IntervalAfterAct << "\n";
 }

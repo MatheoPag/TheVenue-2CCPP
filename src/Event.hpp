@@ -22,17 +22,17 @@ class Event {
     protected:
         Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
             double Price, std::size_t StartTime, std::size_t NbSeats);
-        // Deep copy of the bookings, used by clone()
-        Event(const Event& other);
+        // Deep copy of the bookings, used by Clone()
+        Event(const Event& Other);
         virtual std::string GetExtraRawInfos() const = 0;
         
     public:
-        Event& operator=(const Event& other);
+        Event& operator=(const Event& Other);
         // Minute from which the room is busy: a kind with a set-up time (sound check...) overrides it
         virtual std::size_t GetOccupiedStart() const;
         // Minute at which the room is free again
         std::size_t GetOccupiedEnd() const;
-        void eventDisplay() const;
+        void EventDisplay() const;
         std::size_t GetDuration() const;
         const std::string& GetName() const;
         const std::string& GetDate() const;
@@ -44,12 +44,12 @@ class Event {
         void RegisterBooking(std::unique_ptr<Booking> NewBooking);
         void Describe() const;
         virtual ~Event() = default;
-        virtual void validate() const;
-        virtual std::unique_ptr<Event> clone() const = 0;
-        virtual std::vector<std::string> getParameters() const;
-        virtual std::string getParameter(const std::string& name) const;
-        virtual bool setParameter(const std::string& name, const std::string& value);
-        virtual void display() const = 0;
+        virtual void Validate() const;
+        virtual std::unique_ptr<Event> Clone() const = 0;
+        virtual std::vector<std::string> GetParameters() const;
+        virtual std::string GetParameter(const std::string& Name) const;
+        virtual bool SetParameter(const std::string& Name, const std::string& Value);
+        virtual void Display() const = 0;
         virtual std::string GetType() const = 0;
         std::string GetRawInfos(const std::string& RoomName) const;
 

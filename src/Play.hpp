@@ -20,14 +20,14 @@ public:
         double Price, std::size_t StartTime, std::size_t NbSeats,
         std::size_t IntervalAfterAct, std::size_t IntervalDuration, std::size_t ActCount);
 
-    void validate() const override;
-    std::unique_ptr<Event> clone() const override;
-    std::vector<std::string> getParameters() const override;
-    std::string getParameter(const std::string& name) const override;
-    bool setParameter(const std::string& name, const std::string& value) override;
-    void display() const override;
+    void Validate() const override;
+    std::unique_ptr<Event> Clone() const override;
+    std::vector<std::string> GetParameters() const override;
+    std::string GetParameter(const std::string& Name) const override;
+    bool SetParameter(const std::string& Name, const std::string& Value) override;
+    void Display() const override;
     std::string GetType() const override;
     std::string GetExtraRawInfos() const override;
-    void playDisplay() const;
+    void PlayDisplay() const;
     std::string GetDetail() const override;
 };

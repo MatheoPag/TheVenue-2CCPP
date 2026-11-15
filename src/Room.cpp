@@ -5,10 +5,10 @@
 #include "Utils.hpp"
 #include "CustomError.hpp"
 
-std::pair<std::string, std::size_t> RoomForm(bool modified) {
+std::pair<std::string, std::size_t> RoomForm(bool Modified) {
     std::string tmp_name;
     while (tmp_name.empty()) {
-        if (modified) {
+        if (Modified) {
             std::string Result;
             std::cout << "Voulez vous modifier le nom de la salle [y or else]? : ";
             std::cin >> Result;
@@ -27,7 +27,7 @@ std::pair<std::string, std::size_t> RoomForm(bool modified) {
 
     std::size_t tmp_capacity = 0;
     while (tmp_capacity == 0) {
-        if (modified) {
+        if (Modified) {
             std::string Result;
             std::cout << "Voulez vous modifier la taille de votre salle ? [y or else]? : ";
             std::cin >> Result;
@@ -57,7 +57,7 @@ std::pair<std::string, std::size_t> RoomForm(bool modified) {
     }
 }
 
-Room::Room(const std::string& name, std::size_t capacity) : m_Name{name}, m_Capacity{capacity} {}
+Room::Room(const std::string& Name, std::size_t Capacity) : m_Name{Name}, m_Capacity{Capacity} {}
 
 void Room::Describe() const {
     std::cout << "\tRoom [" << m_Name << "] have [" << m_Capacity 
@@ -137,14 +137,14 @@ std::string Room::GetRawInfos() const {
     return RawInfos;
 }
 
-Room& Room::operator=(const Room& other) {
-    if (this == &other) { return *this; }
+Room& Room::operator=(const Room& Other) {
+    if (this == &Other) { return *this; }
     m_Events.clear(); 
-    m_Name = other.m_Name;
-    m_Capacity = other.m_Capacity;
+    m_Name = Other.m_Name;
+    m_Capacity = Other.m_Capacity;
 
-    for (const auto& event : other.m_Events) {
-        m_Events.push_back(event->clone());
+    for (const auto& event : Other.m_Events) {
+        m_Events.push_back(event->Clone());
     }
     return *this;
 }
