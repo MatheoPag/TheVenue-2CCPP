@@ -551,7 +551,7 @@ void App::ManageEvents() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 3);
+        IntChoice = ConvertInputToInt(Choice, 4);
     };
 
     switch (IntChoice) {
