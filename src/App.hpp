@@ -44,7 +44,15 @@ public:
     std::vector<std::pair<Room*,Event*>> GetAndSortEvent(bool Filtred);
     void ModifRoom();
     std::vector<std::unique_ptr<Room>>& GetAndShowRooms();
+    std::vector<std::pair<std::string, double>> ComputeRoomBookings() const;
+    std::vector<std::pair<std::string, double>> ComputeTypeBookings() const;
+    std::vector<std::pair<std::string, double>> ComputeRoomRevenue() const;
     void CreationRoom();
     void ModifiEvent();
     void CreationEvent();
+    void ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std::string, double>> Data, const std::string& Unit);
+
+    static double Average(const std::vector<std::pair<std::string, double>>& Data);
+    static std::pair<std::string, double> Max(const std::vector<std::pair<std::string, double>>& Data);
+    static std::pair<std::string, double> Min(const std::vector<std::pair<std::string, double>>& Data);
 };
