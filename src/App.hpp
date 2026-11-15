@@ -50,6 +50,8 @@ public:
     void ModifiEvent();
     void CreationEvent();
     void ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std::string, double>> Data, const std::string& Unit);
+    void FindEvent();
+    void ShowEvent(const std::pair<Room*, Event*>& E) const;
 
     static double Total(const std::vector<std::pair<std::string, double>>& Data);
     static double Average(const std::vector<std::pair<std::string, double>>& Data);
