@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net">
   <diagram name="The Venue - Classes" id="Vi6esxT4NJgHoKvTw3OL">
-    <mxGraphModel dx="2369" dy="1208" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="-493" dy="-352" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="CTQq4aagBi1mXw5iIFRk-176" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;collapsible=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;" value="App" vertex="1">
-          <mxGeometry height="714" width="640" x="5226" y="2641" as="geometry" />
+          <mxGeometry height="800" width="640" x="5226" y="2609" as="geometry" />
         </mxCell>
         <mxCell id="CTQq4aagBi1mXw5iIFRk-177" parent="CTQq4aagBi1mXw5iIFRk-176" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;" value="- m_Rooms : vector&amp;lt;unique_ptr&amp;lt;Room&amp;gt;&amp;gt;" vertex="1">
           <mxGeometry height="26" width="640" y="30" as="geometry" />
@@ -88,6 +88,15 @@
         </mxCell>
         <mxCell id="CTQq4aagBi1mXw5iIFRk-203" parent="CTQq4aagBi1mXw5iIFRk-176" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;" value="+ Describe() : void" vertex="1">
           <mxGeometry height="26" width="640" y="688" as="geometry" />
+        </mxCell>
+        <mxCell id="92-eAcG4pHu5dnM5yh26-2" parent="CTQq4aagBi1mXw5iIFRk-176" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;" value="+ FindEvent() : void&amp;nbsp;" vertex="1">
+          <mxGeometry height="26" width="640" y="714" as="geometry" />
+        </mxCell>
+        <mxCell id="CTQq4aagBi1mXw5iIFRk-379" parent="CTQq4aagBi1mXw5iIFRk-176" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;" value="+ Total(Data) : double" vertex="1">
+          <mxGeometry height="26" width="640" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="92-eAcG4pHu5dnM5yh26-1" parent="CTQq4aagBi1mXw5iIFRk-176" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;" value="+ ShowEvent(const std::pair&amp;lt;Room* , Event*&amp;gt;&amp;amp; E) : void&amp;nbsp;" vertex="1">
+          <mxGeometry height="26" width="640" y="766" as="geometry" />
         </mxCell>
         <mxCell id="CTQq4aagBi1mXw5iIFRk-204" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=0;collapsible=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;" value="Data" vertex="1">
           <mxGeometry height="168" width="340" x="5376" y="2400" as="geometry" />
