@@ -1,0 +1,106 @@
+# Type;Name;Capacity
+ROOM;Small Hall;80
+ROOM;Concert Hall;250
+ROOM;Theater Room;150
+ROOM;Screen 1;120
+ROOM;Studio;40
+
+# play -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration
+# concert -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration
+# screening -> Type;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating
+
+EVENT;PLAY;Small Hall;Hamlet;2026-12-11;1140;150;20.00;70;3;2;15;
+EVENT;CONCERT;Main Hall;Rock Night;2026-12-10;1200;120;25.00;180;Rock;1080;60
+EVENT;SCREENING;Cinema Room;Interstellar;2026-12-12;1260;169;12.00;100;12
+EVENT;PLAY;Small Hall;Cyrano;2026-12-11;840;160;18.00;80;5;3;20
+EVENT;PLAY;Small Hall;Le Misanthrope;2026-12-12;1200;140;16.00;60;5;2;15
+EVENT;PLAY;Theater Room;Romeo et Juliette;2026-12-13;1200;180;22.50;140;5;3;20
+EVENT;PLAY;Theater Room;Le Malade Imaginaire;2026-12-14;1230;120;19.00;100;3;1;15
+EVENT;CONCERT;Concert Hall;Jazz Session;2026-12-12;1230;120;30.00;200;Jazz;1080;60
+EVENT;CONCERT;Concert Hall;Electro Party;2026-12-13;1260;150;35.00;250;Electro;1080;90
+EVENT;CONCERT;Concert Hall;Classical Night;2026-12-14;1170;110;40.00;180;Classical;960;90
+EVENT;CONCERT;Studio;Acoustic Live;2026-12-15;1200;90;15.00;40;Folk;1080;45
+EVENT;CONCERT;Studio;Private Show;2026-12-17;1200;60;50.00;2;Jazz;1140;30
+EVENT;SCREENING;Screen 1;Inception;2026-12-12;1080;148;10.00;120;12
+EVENT;SCREENING;Screen 1;Dune;2026-12-13;840;155;10.00;110;12
+EVENT;SCREENING;Screen 1;The Matrix;2026-12-13;1200;136;10.00;120;16
+
+# Name;Surname;EventName
+BOOKING;John;Doe;Rock Night
+BOOKING;Jane;Smith;Hamlet
+INCONNUE;Jane;Smith;Hamlet
+BOOKING;Alice;Martin;Hamlet
+BOOKING;Lucas;Bernard;Hamlet
+BOOKING;Jules;Moreau;Cyrano
+BOOKING;Emma;Dubois;Jazz Session
+BOOKING;Hugo;Thomas;Jazz Session
+BOOKING;Lea;Robert;Jazz Session
+BOOKING;Louis;Richard;Inception
+BOOKING;Camille;Simon;The Matrix
+BOOKING;Chloe;Petit;Romeo et Juliette
+BOOKING;Nathan;Durand;Electro Party
+BOOKING;Ines;Leroy;Acoustic Live
+BOOKING;Arthur;Laurent;Private Show
+BOOKING;Manon;Garcia;Private Show
+
+# ==================================================================
+# INVALID LINES: every line below must be rejected with an [Error]
+# ==================================================================
+
+# --- Rooms ---
+# Capacity is not a number
+ROOM;Broken Room;abc
+# Negative capacity
+ROOM;Negative Room;-10
+# Empty room name
+ROOM;;100
+# Duplicate room name (Theater Room already exists)
+ROOM;Theater Room;150
+
+# --- Events: format ---
+# Unknown event type
+EVENT;OPERA;Theater Room;Carmen;2026-12-20;1200;180;45.00;100
+# Start time is not a number
+EVENT;PLAY;Theater Room;Bad Start Time;2026-12-20;dix-neuf;120;15.00;50;3;1;15
+# Missing field (no AgeRating)
+EVENT;SCREENING;Screen 1;Missing Rating;2026-12-20;1200;100;10.00;100
+# Number too big
+EVENT;SCREENING;Screen 1;Huge Duration;2026-12-21;1200;99999999999999999999999;10.00;100;12
+# Negative seats
+EVENT;PLAY;Small Hall;Negative Seats;2026-12-20;1200;120;15.00;-50;3;1;15
+# Number followed by text
+EVENT;PLAY;Small Hall;Text In Number;2026-12-21;1200;120min;15.00;50;3;1;15
+# Invalid date
+EVENT;SCREENING;Screen 1;Bad Date;2026-13-45;1200;100;10.00;100;12
+# Start time after 23:59 (1440 minutes)
+EVENT;SCREENING;Screen 1;Too Late;2026-12-22;1500;100;10.00;100;12
+# Duration is 0
+EVENT;SCREENING;Screen 1;Zero Duration;2026-12-23;1200;0;10.00;100;12
+# Negative price
+EVENT;SCREENING;Screen 1;Negative Price;2026-12-24;1200;100;-5.00;100;12
+# Duplicate event name (Le Malade Imaginaire already exists)
+EVENT;PLAY;Theater Room;Le Malade Imaginaire;2026-12-14;1230;120;19.00;100;3;1;15
+
+# --- Events: business rules ---
+# Unknown room
+EVENT;PLAY;Ghost Hall;Phantom;2026-12-20;1200;120;15.00;50;3;1;15
+# More seats than the room capacity (Studio = 40)
+EVENT;PLAY;Studio;Too Many Seats;2026-12-20;1200;120;15.00;100;3;1;15
+# Time conflict with Hamlet (Small Hall, 2026-12-11, 19:00-21:30)
+EVENT;PLAY;Small Hall;Overlap Play;2026-12-11;1200;120;15.00;50;3;1;15
+# Sound check during Inception (Screen 1, 2026-12-12, 18:00-20:28)
+EVENT;CONCERT;Screen 1;Soundcheck Clash;2026-12-12;1290;60;20.00;100;Pop;1080;60
+# Sound check starts after the concert start
+EVENT;CONCERT;Studio;Late Soundcheck;2026-12-21;1200;90;15.00;40;Folk;1230;30
+# Interval after act 5 but the play has only 2 acts
+EVENT;PLAY;Theater Room;Bad Interval;2026-12-21;1200;120;15.00;100;2;5;15
+
+# --- Bookings ---
+# Unknown event
+BOOKING;Paul;Martin;Unknown Show
+# Missing event name
+BOOKING;Paul;Martin
+# Empty first and last name
+BOOKING;;;Hamlet
+# Event is full (Private Show has 2 seats and already 2 bookings)
+BOOKING;Sarah;Lefebvre;Private Show

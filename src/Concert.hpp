@@ -5,19 +5,30 @@
 #include <vector>
 
 #include "Event.hpp"
-#include "Time.hpp"
 
 class Concert : public Event
 {
 private:
     std::string m_MusicType;
-    Time m_SoundCheckTime;
-    int m_SoundCheckDuration;
+    std::size_t m_SoundCheckTime;
+    std::size_t m_SoundCheckDuration;
+
+    void CheckConcertRules() const;
 
 public:
-    bool validate() const override;
-    std::unique_ptr<Event> clone() const override;
-    std::vector<std::string> getParameters() const override;
-    bool setParameter(const std::string& name, const std::string& value) override;
-    void display() const override;
+    Concert();
+    Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
+            double Price, std::size_t StartTime, std::size_t NbSeats,
+            const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration);
+
+    void Validate() const override;
+    std::unique_ptr<Event> Clone() const override;
+    std::vector<std::string> GetParameters() const override;
+    std::string GetParameter(const std::string& Name) const override;
+    bool SetParameter(const std::string& Name, const std::string& Value) override;
+    bool IsSavedAsMinutes(const std::string& Name) const override;
+    std::size_t GetOccupiedStart() const override;
+    std::string GetType() const override;
+    std::string GetExtraRawInfos() const override;
+    std::string GetDetail() const override;
 };

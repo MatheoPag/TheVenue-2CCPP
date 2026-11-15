@@ -1,12 +1,20 @@
 #pragma once
-
 #include <string>
-
+#include <vector>
+#include <tuple>
+class Room;
+class Event;
 class Booking
 {
 private:
-    int m_EventId;
     std::string m_FirstName;
     std::string m_LastName;
-    int m_SeatCount;
+public:
+    Booking(const std::string &Firstname, const std::string &Lastname);
+    Booking& operator=(const Booking& Other);
+    const std::string GetName() const;
+    void Describe() const;
+    std::string GetRawInfos(const std::string& EventName) const;
 };
+
+std::tuple<int, std::string, std::string> BookingForm(const std::vector<std::pair<Room*,Event*>>& ProgrammeList);

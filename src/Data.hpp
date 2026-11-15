@@ -1,9 +1,16 @@
 #pragma once
-#include "App.hpp"
+#include <iostream>
+#include <fstream>
 
-class Data
-{
-public:
-    void load(App& app);
-    bool save(const App& app);
+class App;
+
+class Data {
+    private:
+        std::string m_Filepath;
+        bool SaveExist();
+    public:
+        explicit Data(const std::string& Filepath);
+        bool Load(App& TargetApp);
+        bool Save(const App& TargetApp);
+        void InitSave(App& TargetApp);
 };

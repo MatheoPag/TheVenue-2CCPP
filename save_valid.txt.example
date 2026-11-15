@@ -1,0 +1,29 @@
+# ROOM;Name;Capacity
+# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration
+# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration
+# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating
+# EVENT;WORKSHOP;Room;Name;Date;StartTime;Duration;Price;SellableSeats;Host;Level;SetupDuration
+# BOOKING;FirstName;LastName;EventName
+
+ROOM;Screen 1;120
+EVENT;SCREENING;Screen 1;Dune;2026-12-13;840;155;10.00;110;12
+BOOKING;Mat;Pag;Dune
+EVENT;SCREENING;Screen 1;The Matrix;2026-12-13;1200;136;10.00;120;16
+BOOKING;Camille;Simon;The Matrix
+ROOM;Small Hall;80
+EVENT;PLAY;Small Hall;Cyrano;2026-12-11;840;160;18.00;80;5;3;20
+BOOKING;Jules;Moreau;Cyrano
+EVENT;PLAY;Small Hall;Hamlet;2026-12-11;1140;150;20.00;70;3;2;15
+BOOKING;Jane;Smith;Hamlet
+BOOKING;Alice;Martin;Hamlet
+BOOKING;Lucas;Bernard;Hamlet
+ROOM;Studio;40
+EVENT;CONCERT;Studio;Acoustic Live;2026-12-15;1200;90;15.00;40;Folk;1080;45
+BOOKING;Ines;Leroy;Acoustic Live
+EVENT;CONCERT;Studio;Private Show;2026-12-17;1200;60;50.00;2;Jazz;1140;30
+BOOKING;Arthur;Laurent;Private Show
+BOOKING;Manon;Garcia;Private Show
+EVENT;WORKSHOP;Studio;Pottery;2026-12-16;600;120;25.00;12;Lea Roux;BEGINNER;30
+BOOKING;Tom;Petit;Pottery
+BOOKING;Sarah;Lefebvre;Pottery
+BOOKING;Hugo;Thomas;Pottery
