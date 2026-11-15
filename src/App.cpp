@@ -407,9 +407,9 @@ void App::CreationEvent() {
 void App::ManageEvents() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
-    << "\t\033[36m1.\033[0m Modifier une Room\n"
-    << "\t\033[36m2.\033[0m Crée une Room\n"
-    << "\t\033[36m3.\033[0m Crée une Room\n"
+    << "\t\033[36m1.\033[0m Modifier un événement\n"
+    << "\t\033[36m2.\033[0m Crée un événement\n"
+    << "\t\033[36m3.\033[0m Afficher l'analyse\n"
     << "\t\033[36m4.\033[0m Quitter \n";
 
     std::string Choice;
