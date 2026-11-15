@@ -12,6 +12,7 @@
 #include <iostream>
 #include <map>
 
+
 App::App(Data& DataManager) : m_Data{DataManager} {}
 
 void App::SaveProgramme() {
@@ -116,22 +117,67 @@ void App::ShowMenu() {
     }
 }
 
-std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
-    std::vector<std::pair<Room*,Event*>> Entries;
+std::vector<std::pair<std::string, double>> App::ComputeRoomBookings() const {
+    std::vector<std::pair<std::string, double>> Result;
+    for (const auto& RoomPtr : m_Rooms) {
+        double Total = 0;
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            Total += EventPtr->GetBookingCount();
+        }
+        Result.push_back({RoomPtr->GetName(), Total});
+    }
+    return Result;
+}
+
+std::vector<std::pair<std::string, double>> App::ComputeTypeBookings() const {
+    std::map<std::string, double> PerType;
+    for (const auto& RoomPtr : m_Rooms) {
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            PerType[EventPtr->GetType()] += EventPtr->GetBookingCount();
+        }
+    }
+    return std::vector<std::pair<std::string, double>>(PerType.begin(), PerType.end());
+}
+
+std::vector<std::pair<std::string, double>> App::ComputeRoomRevenue() const {
+    std::vector<std::pair<std::string, double>> Result;
+    for (const auto& RoomPtr : m_Rooms) {
+        double Total = 0;
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            Total += EventPtr->GetBookingCount() * EventPtr->GetPrice();
+        }
+        Result.push_back({RoomPtr->GetName(), Total});
+    }
+    return Result;
+}
+
+double App::Average(const std::vector<std::pair<std::string, double>>& Data) {
+    double Sum = 0;
+    for (const auto& Entry : Data) {
+        Sum += Entry.second;
+    }
+    return Sum / Data.size();
+}
+
+std::pair<std::string, double> App::Max(const std::vector<std::pair<std::string, double>>& Data) {
+    return *std::max_element(Data.begin(), Data.end(),
+        [](const auto& A, const auto& B) { return A.second < B.second; });
+}
+
+std::pair<std::string, double> App::Min(const std::vector<std::pair<std::string, double>>& Data) {
+    return *std::min_element(Data.begin(), Data.end(),
+        [](const auto& A, const auto& B) { return A.second < B.second; });
+}
+
+std::vector<std::pair<Room*, Event*>> App::GetAndSortEvent(bool Filtred) {
+    std::vector<std::pair<Room*, Event*>> Entries;
 
     for (const auto& RoomPtr : m_Rooms) {
         for (const auto& EventPtr : RoomPtr->GetEvents()) {
-            Entries.push_back(std::make_pair(RoomPtr.get(),EventPtr.get()));
+            Entries.push_back(std::make_pair(RoomPtr.get(), EventPtr.get()));
         }
     }
 
-    std::sort(Entries.begin(), Entries.end(), [](const std::pair<Room*, Event*>& A, 
-                                                const std::pair<Room*, Event*>& B) {
-        if (A.second->GetDate() != B.second->GetDate()) {
-            return A.second->GetDate() < B.second->GetDate();
-        }
-        return A.second->GetStartTime() < B.second->GetStartTime();
-    });
     if (Filtred) {
         Entries.erase(
             std::remove_if(Entries.begin(), Entries.end(),
@@ -140,25 +186,33 @@ std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
                 }),
             Entries.end());
     }
+
+    std::stable_sort(Entries.begin(), Entries.end(),
+        [](const std::pair<Room*, Event*>& A, const std::pair<Room*, Event*>& B) {
+            if (A.second->GetDate() != B.second->GetDate()) {
+                return A.second->GetDate() < B.second->GetDate();
+            }
+            return A.second->GetStartTime() < B.second->GetStartTime();
+        });
+
     return Entries;
-};
+}
 
 
-
-std::vector<std::pair<Room*,Event*>> App::ShowProgramme(bool Detailed) {
+std::vector<std::pair<Room*,Event*>> App::ShowProgramme(bool Detailed ) {
     std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(!Detailed);
 
     // Afficahge (manque les couleurs)
     std::cout << "\033[33mProgramme\033[0m\n\n";
     for (size_t i=0; i < Entries.size(); i++) {
         const std::pair<Room*,Event*> E = Entries[i];
-            if (Detailed == false){
-                std::cout << "\033[33m" << i+1 << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
-                        << " | Places : " << E.second->GetBookingCount() 
-                        << " / " << E.second->GetNbSeats() << "\n";
-                std::cout << "  " << E.second->GetName() << " | Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
-                std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m\n\n";;
-            }
+        if (Detailed == false){
+            std::cout << "\033[33m" << i+1 << ". \033[0m \033[36m" << E.second->GetDate() << "\033[0m " << MinutesToHour(E.second->GetStartTime()) 
+                    << " | Places : " << E.second->GetBookingCount() 
+                    << " / " << E.second->GetNbSeats() << "\n";
+            std::cout << "  " << E.second->GetName() << " | Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
+            std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m\n\n";;
+        }
         else {
             std::cout <<"\033[36m" << E.second->GetDate() << "\033[0m  " << MinutesToHour(E.second->GetStartTime())
                     << "     " << E.first->GetName() << "\n";
@@ -167,7 +221,7 @@ std::vector<std::pair<Room*,Event*>> App::ShowProgramme(bool Detailed) {
             std::cout << "  Duree : " << MinutesToHour(E.second->GetDuration()) << "\n";
             std::cout << "\033[32m  Prix : " << E.second->GetPrice() << " EUR \033[0m \n";
             std::cout << "  Places : " << E.second->GetBookingCount()
-                    << " / " << E.second->GetNbSeats() << "\n\n";
+                        << " / " << E.second->GetNbSeats() << "\n\n";
         }
     }
 
@@ -230,7 +284,8 @@ void App::AdminMenu() {
     << "\n"
     << "\t\033[36m1.\033[0m Room\n"
     << "\t\033[36m2.\033[0m Event\n"
-    << "\t\033[36m3.\033[0m Quitter le mode Administrateur\n"
+    << "\t\033[36m3.\033[0m Analyse\n"
+    << "\t\033[36m4.\033[0m Quitter le mode Administrateur\n"
     << "\n";
 
     std::string Choice;
@@ -240,7 +295,7 @@ void App::AdminMenu() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 3);
+        IntChoice = ConvertInputToInt(Choice, 4);
     };
 
     switch (IntChoice) {
@@ -253,6 +308,10 @@ void App::AdminMenu() {
             this->ManageEvents();
             break;
         case 3 :
+            ClearScreen();
+            this->ShowAnalysis();
+            break;
+        case 4 :
             std::cout << "Déconnection du mode administrateur \n\n";
             m_RunningAdmin = false;
             break;
@@ -417,7 +476,7 @@ void App::ManageEvents() {
     while (IntChoice == 0) {
         std::cout << "Votre choix : ";
         std::cin >> Choice;
-        IntChoice = ConvertInputToInt(Choice, 4);
+        IntChoice = ConvertInputToInt(Choice, 3);
     };
 
     switch (IntChoice) {
@@ -430,10 +489,6 @@ void App::ManageEvents() {
             this-> CreationEvent();
             break;
         case 3 :
-            ClearScreen();
-            // ici un analyse
-            break;
-        case 4 :
             std::cout << "Déconnection du mode administrateur \n\n";
             m_RunningAdmin = false;
             break;
@@ -457,7 +512,106 @@ void App::ValidateEvent(const Room& TargetRoom, const Event& Candidate, const Ev
 }
 
 void App::ShowAnalysis() {
+    bool InAnalysis = true;
+    while (InAnalysis) {
+        std::cout << "\033[33mMenu Analyse\033[0m" << "\n\n"
+        << "Que voulez vous analyser ?\n"
+        << "\n"
+        << "\t\033[36m1.\033[0m Salle la plus sollicitée\n"
+        << "\t\033[36m2.\033[0m Type d'event le plus sollicité\n"
+        << "\t\033[36m3.\033[0m Chiffre d'affaires par salle\n"
+        << "\t\033[36m4.\033[0m Quitter\n"
+        << "\n";
 
+        std::string Choice;
+        int IntChoice = 0;
+        while (IntChoice == 0) {
+            std::cout << "Votre choix : ";
+            std::cin >> Choice;
+            IntChoice = ConvertInputToInt(Choice, 4);
+        }
+
+        switch (IntChoice) {
+            case 1:
+                ClearScreen();
+                this->ShowAnalysisDetail("Salles sollicitées", this->ComputeRoomBookings(), "réservations");
+                break;
+            case 2:
+                ClearScreen();
+                this->ShowAnalysisDetail("Types d'event sollicités", this->ComputeTypeBookings(), "réservations");
+                break;
+            case 3:
+                ClearScreen();
+                this->ShowAnalysisDetail("Chiffre d'affaires par salle", this->ComputeRoomRevenue(), "EUR");
+                break;
+            case 4:
+                std::cout << "Sortie du mode Analyse \n\n";
+                ClearScreen();
+                InAnalysis = false;
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+void App::ShowAnalysisDetail(const std::string& Title, std::vector<std::pair<std::string, double>> Data, const std::string& Unit) {
+    if (Data.empty()) {
+        std::cout << "Aucune donnée à analyser pour le moment...\n\n";
+        return;
+    }
+
+    // Classement du plus grand au plus petit (par défaut)
+    std::stable_sort(Data.begin(), Data.end(),
+        [](const auto& A, const auto& B) { return A.second > B.second; });
+
+    bool InDetail = true;
+    while (InDetail) {
+        std::cout << "\033[33m" << Title << "\033[0m\n\n"
+        << "\t\033[36m1.\033[0m Classement\n"
+        << "\t\033[36m2.\033[0m Average\n"
+        << "\t\033[36m3.\033[0m Maximum\n"
+        << "\t\033[36m4.\033[0m Minimum\n"
+        << "\t\033[36m5.\033[0m Retour\n"
+        << "\n";
+
+        std::string Choice;
+        int IntChoice = 0;
+        while (IntChoice == 0) {
+            std::cout << "Votre choix : ";
+            std::cin >> Choice;
+            IntChoice = ConvertInputToInt(Choice, 5);
+        }
+
+        ClearScreen();
+        switch (IntChoice) {
+            case 1:
+                for (size_t i = 0; i < Data.size(); i++) {
+                    std::cout << "\033[33m" << i + 1 << ".\033[0m " << Data[i].first
+                                << " : " << Data[i].second << " " << Unit << "\n";
+                }
+                std::cout << "\n";
+                break;
+            case 2:
+                std::cout << "Average : \033[32m" << Average(Data) << " " << Unit << "\033[0m\n\n";
+                break;
+            case 3: {
+                auto Best = Max(Data);
+                std::cout << "Maximum : \033[32m" << Best.first << " (" << Best.second << " " << Unit << ")\033[0m\n\n";
+                break;
+            }
+            case 4: {
+                auto Worst = Min(Data);
+                std::cout << "Minimum : \033[32m" << Worst.first << " (" << Worst.second << " " << Unit << ")\033[0m\n\n";
+                break;
+            }
+            case 5:
+                InDetail = false;
+                break;
+            default:
+                break;
+        }
+    }
 }
 
 void App::AddRoom(std::unique_ptr<Room> NewRoom) {
