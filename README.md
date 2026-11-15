@@ -175,12 +175,11 @@ Un événement qui commence pile à la fin d'un autre est accepté. Par exemple,
 
 ## Ajouter un nouveau type d'événement
 
-1. Créer une classe qui hérite de `Event`, avec un constructeur par défaut, et redéfinir ses méthodes virtuelles (`GetParameters`, `GetParameter`, `SetParameter`, `Validate`, `Clone`, `GetType`, `GetDetail`, `GetExtraRawInfos`).
-2. Ajouter la classe dans `GetEventTypes()` (`src/App.cpp`) : elle apparaît automatiquement dans la création d'événement.
-3. Ajouter sa lecture dans `MakeEvent()` (`src/Data.cpp`) pour le chargement de `save.txt`.
-4. Ajouter ses fichiers `.cpp` dans `add_executable` (`CMakeLists.txt`).
+1. Créer une classe qui hérite de `Event`, avec un constructeur par défaut, et redéfinir ses méthodes virtuelles (`GetParameters`, `GetParameter`, `SetParameter`, `Validate`, `Clone`, `GetType`, `GetDetail`, `GetExtraRawInfos`). Si un champ horaire est écrit en minutes dans le fichier, redéfinir aussi `IsSavedAsMinutes` pour ce nom.
+2. Ajouter la classe dans `GetEventTypes()` (`src/App.cpp`) : elle apparaît dans la création d'événement, et `MakeEvent()` lit ses paramètres tout seul.
+3. Ajouter ses fichiers `.cpp` dans `add_executable` (`CMakeLists.txt`).
 
-En résumé, pour ajouter un nouveau type d'événement, il y a **2 fichiers à créer** (son .cpp + .hpp) et **3 fichiers à modifier**.
+En résumé, pour ajouter un nouveau type d'événement, il y a **2 fichiers à créer** (son .cpp + .hpp) et **2 fichiers à modifier**. `Data.cpp` ne change pas.
 
 ## Structure du projet
 
