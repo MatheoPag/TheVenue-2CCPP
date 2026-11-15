@@ -2,6 +2,8 @@
 #include "CustomError.hpp"
 #include "Utils.hpp"
 
+Screening::Screening() : Event{}, m_AgeRating{0} {}
+
 Screening::Screening(const std::string& Name, const std::string& EventDate, std::size_t Duration,
                     double Price, std::size_t StartTime, std::size_t NbSeats,
                     std::size_t AgeRating)

@@ -2,6 +2,8 @@
 #include "Utils.hpp"
 #include "CustomError.hpp"
 
+Concert::Concert() : Event{}, m_SoundCheckTime{0}, m_SoundCheckDuration{0} {}
+
 Concert::Concert(const std::string& Name, const std::string& EventDate, std::size_t Duration,
                 double Price, std::size_t StartTime, std::size_t NbSeats,
                 const std::string& MusicType, std::size_t SoundCheckTime, std::size_t SoundCheckDuration)
@@ -54,6 +56,10 @@ bool Concert::SetParameter(const std::string& Name, const std::string& Value) {
         return Event::SetParameter(Name, Value);
     }
     return true;
+}
+
+bool Concert::IsSavedAsMinutes(const std::string& Name) const {
+    return Name == "SoundCheckStart" || Name == "SoundCheckDuration" || Event::IsSavedAsMinutes(Name);
 }
 
 void Concert::Display() const {}

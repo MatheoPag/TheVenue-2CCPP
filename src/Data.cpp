@@ -7,9 +7,6 @@
 #include <string>
 #include "Room.hpp"
 #include "Event.hpp"
-#include "Play.hpp"
-#include "Concert.hpp"
-#include "Screening.hpp"
 #include "Booking.hpp"
 #include "Data.hpp"
 #include "CustomError.hpp"
@@ -17,73 +14,39 @@
 #include "App.hpp"
 
 std::tuple<std::string, std::string, std::unique_ptr<Event>> MakeEvent(std::istream& ss) {
-    std::tuple<std::string, std::string, std::unique_ptr<Event>> tmp_event;
-
-    std::string Type, RoomName, EventName, Date, StartTime, DurationMinutes, SellableSeats, Price;
-
+    std::string Type;
     std::getline(ss, Type, ';');
-	std::getline(ss, RoomName, ';');
-	std::getline(ss, EventName, ';');
-	std::getline(ss, Date, ';');
-	std::getline(ss, StartTime, ';');
-	std::getline(ss, DurationMinutes, ';');
-	std::getline(ss, Price, ';');
-	std::getline(ss, SellableSeats, ';');
 
+    std::unique_ptr<Event> Prototype;
+    for (auto& Candidate : GetEventTypes()) {
+        if (Candidate->GetType() == Type) {
+            Prototype = std::move(Candidate);
+            break;
+        }
+    }
+    if (!Prototype) {
+        throw UnknownTypeError{"unknown item type: " + Type};
+    }
+
+    std::string RoomName;
+    std::getline(ss, RoomName, ';');
     CheckTextField(RoomName, "RoomName");
-    size_t SizeTStartTime = ConvertToSizeT(StartTime, "StartTime");
-    size_t SizeTDurationMinutes = ConvertToSizeT(DurationMinutes, "DurationMinutes");
-    size_t SizeTSellableSeats = ConvertToSizeT(SellableSeats, "SellableSeats");
-    double DoublePrice = ConvertToPrice(Price, "Price");
 
-    if (Type == "PLAY") {
-        std::string ActCount, IntervalAfterAct, IntervalDuration;
-        std::getline(ss, ActCount, ';');
-        std::getline(ss, IntervalAfterAct, ';');
-        std::getline(ss, IntervalDuration, ';');
-        size_t SizeTActCount = ConvertToSizeT(ActCount, "ActCount");
-        size_t SizeTIntervalAfterAct = ConvertToSizeT(IntervalAfterAct, "IntervalAfterAct");
-        size_t SizeTIntervalDuration = ConvertToSizeT(IntervalDuration, "IntervalDuration");
-
-        tmp_event = {
-            EventName, RoomName, std::make_unique<Play>(
-                EventName, Date, SizeTDurationMinutes, DoublePrice,
-                SizeTStartTime, SizeTSellableSeats, 
-                SizeTIntervalAfterAct, SizeTIntervalDuration, SizeTActCount
-            )
-        };
-        return tmp_event;
-
-    } else if (Type == "CONCERT") {
-        std::string MusicGenre, SoundCheckStart, SoundCheckDuration;
-        std::getline(ss, MusicGenre, ';');
-        std::getline(ss, SoundCheckStart, ';');
-        std::getline(ss, SoundCheckDuration, ';');
-        size_t SizeTSoundCheckStart = ConvertToSizeT(SoundCheckStart, "SoundCheckStart");
-        size_t SizeTSoundCheckDuration = ConvertToSizeT(SoundCheckDuration, "SoundCheckDuration");
-
-        tmp_event = {
-            EventName, RoomName, std::make_unique<Concert>(
-                EventName, Date, SizeTDurationMinutes, DoublePrice,
-                SizeTStartTime, SizeTSellableSeats, 
-                MusicGenre, SizeTSoundCheckStart, SizeTSoundCheckDuration
-            )
-        };
-        return tmp_event;
-
-    } else if (Type == "SCREENING") {
-        std::string AgeRating; std::getline(ss, AgeRating, ';');
-        size_t SizeTAgeRating = ConvertToSizeT(AgeRating, "AgeRating");
-
-        tmp_event = {
-            EventName, RoomName, std::make_unique<Screening>(
-                EventName, Date, SizeTDurationMinutes, DoublePrice,
-                SizeTStartTime, SizeTSellableSeats, 
-                SizeTAgeRating)
-            };
-        return tmp_event;
-    }  
-    throw UnknownTypeError{"unknown item type: " + Type};
+    std::unique_ptr<Event> Created = Prototype->Clone();
+    for (const std::string& Name : Prototype->GetParameters()) {
+        std::string Raw;
+        if (!std::getline(ss, Raw, ';')) {
+            throw InvalideArg{"missing value for [" + Name + "]"};
+        }
+        if (!Raw.empty() && Raw.back() == '\r') {
+            Raw.pop_back();
+        }
+        if (!Created->SetSavedValue(Name, Raw)) {
+            throw InvalideArg{"unknown parameter [" + Name + "]"};
+        }
+    }
+    Created->Validate();
+    return {Created->GetName(), RoomName, std::move(Created)};
 }
 
 Data::Data(const std::string& Filepath) : m_Filepath{Filepath} {
@@ -115,10 +78,10 @@ void Data::InitSave(App& TargetApp){
     }
 }
 
-void Data::Load(App& TargetApp) {
+bool Data::Load(App& TargetApp) {
     if (!SaveExist()) {
         this->InitSave(TargetApp);
-        return;
+        return true;
     }
 
     std::cout << "Lecture du fichier " << m_Filepath << "...\n";
@@ -130,6 +93,7 @@ void Data::Load(App& TargetApp) {
     std::map<std::string, std::unique_ptr<Room>> tmp_rooms;
     std::map<std::string, std::pair<std::string, std::unique_ptr<Event>>> tmp_events;
     size_t LineNumber = 0;
+    size_t ErrorCount = 0;
     while (std::getline(f, line)) {
         LineNumber++;
         if (!line.size() || line[0] == '#') {
@@ -142,6 +106,9 @@ void Data::Load(App& TargetApp) {
             if (tag == "ROOM") {
                 std::string Name; std::getline(ss, Name, ';');
                 CheckTextField(Name, "RoomName");
+                if (tmp_rooms.find(Name) != tmp_rooms.end()) {
+                    throw InvalideArg{"room name already used [" + Name + "]"};
+                }
                 std::string Capacity; std::getline(ss, Capacity, ';');
                 tmp_rooms[Name] = std::make_unique<Room>(Name, ConvertToSizeT(Capacity, "Capacity"));
             } else if (tag == "EVENT") {
@@ -163,7 +130,8 @@ void Data::Load(App& TargetApp) {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
         } catch (std::exception &e) {
-            std::cerr << "[Error] line " << LineNumber << " : " << e.what() << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << LineNumber << " : " << e.what() << "\n";
+            ErrorCount++;
         }
     }
 
@@ -175,12 +143,14 @@ void Data::Load(App& TargetApp) {
         auto EventIt = tmp_events.find(tmp_event_name);
         if (EventIt == tmp_events.end()) {
             std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
+            ErrorCount++;
             continue;
         }
         try {
             EventIt->second.second->RegisterBooking(std::move(tmp_booking));
         } catch (const BookingError& Error) {
-            std::cerr << "[Error] " << Error.what() << ". Skiped\n";
+            std::cerr << "[Error] " << Error.what() << "\n";
+            ErrorCount++;
         }
     }
 
@@ -188,22 +158,30 @@ void Data::Load(App& TargetApp) {
         auto RoomFind = tmp_rooms.find(Value.first);
         if (RoomFind == tmp_rooms.end()) {
             std::cerr << "[Error] unknown room: " << Value.first << "\n";
+            ErrorCount++;
             continue;
         }
         try {
             RoomFind->second->RegisterEvent(std::move(Value.second));
         } catch (const InvalideArg& Error) {
             std::cerr << "[Error] " << Error.what() << "\n";
+            ErrorCount++;
         }
     }
-    
+
+    // A wrong file must never give a half-loaded programme
+    if (ErrorCount > 0) {
+        std::cerr << "[Error] " << ErrorCount << " error(s) in " << m_Filepath << ", nothing loaded.\n";
+        return false;
+    }
+
     for (auto& [Key, Value] : tmp_rooms) {
         TargetApp.AddRoom(std::move(Value));
     }
+    return true;
 }
 
 bool Data::Save(const App& TargetApp){
-    std::cout << "Sauvegarde dans " << m_Filepath << "...\n";
     std::ofstream OutputFile;
     try {
         OutputFile.open(m_Filepath);
@@ -211,11 +189,15 @@ bool Data::Save(const App& TargetApp){
             throw FileCreationTypeError{"cannot open file: " + m_Filepath};
         }
 
-        OutputFile << "# ROOM;Name;Capacity\n"
-                    << "# EVENT;PLAY;Room;Name;Date;StartTime;Duration;Price;SellableSeats;ActCount;IntervalAfterAct;IntervalDuration\n"
-                    << "# EVENT;CONCERT;Room;Name;Date;StartTime;Duration;Price;SellableSeats;MusicGenre;SoundCheckStart;SoundCheckDuration\n"
-                    << "# EVENT;SCREENING;Room;Name;Date;StartTime;Duration;Price;SellableSeats;AgeRating\n"
-                    << "# BOOKING;FirstName;LastName;EventName\n\n";
+        OutputFile << "# ROOM;Name;Capacity\n";
+        for (const auto& EventType : GetEventTypes()) {
+            OutputFile << "# EVENT;" << EventType->GetType() << ";Room";
+            for (const std::string& Name : EventType->GetParameters()) {
+                OutputFile << ";" << Name;
+            }
+            OutputFile << "\n";
+        }
+        OutputFile << "# BOOKING;FirstName;LastName;EventName\n\n";
 
         for (const std::unique_ptr<Room>& Rooms : TargetApp.GetRooms()) {
             if (!Rooms) {
@@ -233,6 +215,5 @@ bool Data::Save(const App& TargetApp){
         std::cerr << "[Error] " << e.what() << "\n";
         return false;
     }
-    std::cout << "[Info] Save done.\n";
     return true;
 };
