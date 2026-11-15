@@ -9,19 +9,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# One executable, built from these source files (headers are found by #include)
-add_executable(Venue
-    src/main.cpp
-    src/App.cpp
-    src/Data.cpp
-    src/Room.cpp
-    src/Booking.cpp
-    src/Event.cpp
-    src/Concert.cpp
-    src/Play.cpp
-    src/Screening.cpp
-    src/Utils.cpp
-)
+file(GLOB_RECURSE VENUE_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
+add_executable(Venue ${VENUE_SOURCES})
 
 # Warnings are part of the build: a project that builds with warnings is not finished
 target_compile_options(Venue PRIVATE -Wall -Wextra)

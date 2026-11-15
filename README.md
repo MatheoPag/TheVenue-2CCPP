@@ -15,7 +15,7 @@ L'application propose les fonctionnalités suivantes :
 - **Gestion des salles :** créer et modifier des salles avec des capacités d'accueil différentes.
 - **Gestion des événements :** créer et modifier des événements, en vérifiant les règles de chaque type, l'unicité du nom, la capacité de la salle et l'absence de chevauchement horaire dans une même salle.
 - **Administration :** accès aux fonctionnalités de gestion protégé par un mot de passe.
-- **Statistiques :** analyse de l'activité de l'établissement *(en cours de développement)*.
+- **Statistiques :** salles et types d'événements les plus sollicités, chiffre d'affaires par salle, avec classement, moyenne, minimum et maximum.
 - **Persistance des données :** sauvegarde automatique dans `save.txt` après chaque modification et à la fermeture, puis rechargement au lancement suivant.
 - **Gestion des erreurs :** chaque saisie est vérifiée. Au chargement, toutes les erreurs du fichier de sauvegarde sont signalées (fichier et ligne), puis l'application s'arrête proprement sans rien charger : elle ne tourne jamais sur un programme à moitié chargé.
 - **Extensibilité :** ajout de nouveaux types d'événements grâce à une architecture orientée objet (héritage et polymorphisme).
@@ -73,6 +73,8 @@ cmake --build build
 
 La première commande (`cmake -S . -B build`) n'est nécessaire qu'une seule fois. Ensuite, `cmake --build build` suffit pour recompiler après une modification.
 
+Tous les fichiers `.cpp` du dossier `src/` sont compilés automatiquement. Un fichier ajouté est détecté au prochain `cmake --build build`, sans relancer la première commande.
+
 ### Choisir le fichier de sauvegarde
 
 Par défaut, l'application utilise `save.txt`. Un autre fichier peut être donné en argument :
@@ -95,7 +97,7 @@ Le menu principal propose :
 
 1. **Afficher le programme :** liste détaillée de tous les événements.
 2. **Réserver une place :** choix d'un événement non complet, puis saisie du prénom et du nom.
-3. **Administration :** accès protégé par le mot de passe `Soleil123`.
+3. **Administration :** accès protégé par le mot de passe `1234`.
    - **Room :** créer ou modifier une salle.
    - **Event :** créer ou modifier un événement, afficher l'analyse.
 4. **Quitter :** sauvegarde puis fermeture.
@@ -155,7 +157,7 @@ Avec `save_valid.txt.example`, voici l'occupation des salles :
 | Small Hall | 2026-12-11 | Cyrano de 14h00 à 16h40, Hamlet de 19h00 à 21h30 |
 | Studio | 2026-12-15 | Acoustic Live de 18h00 (sound check) à 21h30 |
 
-Pour tester, passez par **Administration** (`Soleil123`) -> **Event** -> **Crée un événement**, puis essayez de créer ces événements. Chacun doit être refusé :
+Pour tester, passez par **Administration** (`1234`) -> **Event** -> **Crée un événement**, puis essayez de créer ces événements. Chacun doit être refusé :
 
 | Salle | Type | Date | Début | Durée | Refusé car |
 |---|---|---|---|---|---|
@@ -176,10 +178,10 @@ Un événement qui commence pile à la fin d'un autre est accepté. Par exemple,
 ## Ajouter un nouveau type d'événement
 
 1. Créer une classe qui hérite de `Event`, avec un constructeur par défaut, et redéfinir ses méthodes virtuelles (`GetParameters`, `GetParameter`, `SetParameter`, `Validate`, `Clone`, `GetType`, `GetDetail`, `GetExtraRawInfos`). Si un champ horaire est écrit en minutes dans le fichier, redéfinir aussi `IsSavedAsMinutes` pour ce nom.
-2. Ajouter la classe dans `GetEventTypes()` (`src/App.cpp`) : elle apparaît dans la création d'événement, et `MakeEvent()` lit ses paramètres tout seul.
-3. Ajouter ses fichiers `.cpp` dans `add_executable` (`CMakeLists.txt`).
+2. Placer ses fichiers `.hpp` et `.cpp` dans `src/` : CMake compile automatiquement tous les `.cpp` de ce dossier, il n'y a rien à ajouter dans `CMakeLists.txt`.
+3. Ajouter la classe dans `GetEventTypes()` (`src/App.cpp`) : elle apparaît dans la création d'événement, et `MakeEvent()` lit ses paramètres tout seul.
 
-En résumé, pour ajouter un nouveau type d'événement, il y a **2 fichiers à créer** (son .cpp + .hpp) et **2 fichiers à modifier**. `Data.cpp` ne change pas.
+En résumé, pour ajouter un nouveau type d'événement, il y a **2 fichiers à créer** (son `.hpp` et son `.cpp`) et **1 seul fichier à modifier** (`App.cpp`).
 
 ## Structure du projet
 
@@ -198,12 +200,8 @@ En résumé, pour ajouter un nouveau type d'événement, il y a **2 fichiers à 
 ```
 
 - `Docs/` contient le diagramme de classes UML et le logigramme. Les fichiers `.xml` s'ouvrent dans [draw.io](https://app.diagrams.net/).
-- `src/` contient l'ensemble du code source de l'application.
+- `src/` contient l'ensemble du code source de l'application. Chaque `.cpp` de ce dossier est compilé automatiquement.
 - `CMakeLists.txt` est le fichier de configuration CMake.
 - `save_valid.txt.example` est un jeu de données valide, pour tester l'application.
 - `save_invalide.txt.example` est un jeu de données avec des lignes invalides, pour tester la gestion des erreurs.
 - `save.txt` est généré au premier lancement. Il n'est pas versionné.
-
-## Contexte académique
-
-Ce projet est réalisé dans le cadre du module **2CCPP à SUPINFO**.
