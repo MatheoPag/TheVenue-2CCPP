@@ -89,9 +89,9 @@ bool Data::Load(App& TargetApp) {
 
     std::string line;
 
-    std::vector<std::pair<std::string, std::unique_ptr<Booking>>> tmp_bookings;
+    std::vector<std::tuple<std::size_t, std::string, std::unique_ptr<Booking>>> tmp_bookings;
     std::map<std::string, std::unique_ptr<Room>> tmp_rooms;
-    std::map<std::string, std::pair<std::string, std::unique_ptr<Event>>> tmp_events;
+    std::map<std::string, std::tuple<std::size_t, std::string, std::unique_ptr<Event>>> tmp_events;
     size_t LineNumber = 0;
     size_t ErrorCount = 0;
     while (std::getline(f, line)) {
@@ -117,7 +117,7 @@ bool Data::Load(App& TargetApp) {
                 if (tmp_events.find(EventName) != tmp_events.end()) {
                     throw InvalideArg{"event name already used [" + EventName + "]"};
                 }
-                tmp_events[EventName] = std::make_pair(RoomName, std::move(EventObj));
+                tmp_events[EventName] = std::make_tuple(LineNumber, RoomName, std::move(EventObj));
             } else if (tag == "BOOKING") {
                 std::string FirstName; std::getline(ss, FirstName, ';');
                 std::string LastName; std::getline(ss, LastName, ';');
@@ -125,7 +125,7 @@ bool Data::Load(App& TargetApp) {
                 CheckTextField(FirstName, "FirstName");
                 CheckTextField(LastName, "LastName");
                 CheckTextField(EventName, "EventName");
-                tmp_bookings.push_back(std::make_pair(EventName, std::make_unique<Booking>(FirstName, LastName)));
+                tmp_bookings.push_back(std::make_tuple(LineNumber, EventName, std::make_unique<Booking>(FirstName, LastName)));
             } else {
                 throw UnknownTypeError{"unknown item type: " + tag};
             }
@@ -137,34 +137,36 @@ bool Data::Load(App& TargetApp) {
 
     // At this point all data have been collected.
     for (size_t i=0; i < tmp_bookings.size(); i++) {
-        std::unique_ptr<Booking> tmp_booking = std::move(tmp_bookings[i].second);
-        std::string tmp_event_name = tmp_bookings[i].first;
-        
+        std::size_t tmp_line = std::get<0>(tmp_bookings[i]);
+        std::string tmp_event_name = std::get<1>(tmp_bookings[i]);
+        std::unique_ptr<Booking> tmp_booking = std::move(std::get<2>(tmp_bookings[i]));
+
         auto EventIt = tmp_events.find(tmp_event_name);
         if (EventIt == tmp_events.end()) {
-            std::cerr << "[Error] unknown event: " << tmp_event_name << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << tmp_line << " : unknown event: " << tmp_event_name << "\n";
             ErrorCount++;
             continue;
         }
         try {
-            EventIt->second.second->RegisterBooking(std::move(tmp_booking));
+            std::get<2>(EventIt->second)->RegisterBooking(std::move(tmp_booking));
         } catch (const BookingError& Error) {
-            std::cerr << "[Error] " << Error.what() << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << tmp_line << " : " << Error.what() << "\n";
             ErrorCount++;
         }
     }
 
     for (auto& [Key, Value] : tmp_events) {
-        auto RoomFind = tmp_rooms.find(Value.first);
+        auto& [EventLine, RoomName, EventObj] = Value;
+        auto RoomFind = tmp_rooms.find(RoomName);
         if (RoomFind == tmp_rooms.end()) {
-            std::cerr << "[Error] unknown room: " << Value.first << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << EventLine << " : unknown room: " << RoomName << "\n";
             ErrorCount++;
             continue;
         }
         try {
-            RoomFind->second->RegisterEvent(std::move(Value.second));
+            RoomFind->second->RegisterEvent(std::move(EventObj));
         } catch (const InvalideArg& Error) {
-            std::cerr << "[Error] " << Error.what() << "\n";
+            std::cerr << "[Error] " << m_Filepath << " line " << EventLine << " : " << Error.what() << "\n";
             ErrorCount++;
         }
     }
