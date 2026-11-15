@@ -5,30 +5,94 @@
 #include <iomanip>
 #include <iostream>
 #include <vector>
+#include <map>
+#include <utility>
+#include <limits>
+#include <cmath>
+#include <exception>
+#include <map>
 
 Event::Event(const std::string& Name, const std::string& EventDate, std::size_t Duration,
-              double Price, std::size_t StartTime, std::size_t NbSeats)
+            double Price, std::size_t StartTime, std::size_t NbSeats)
     : m_Name{Name}, m_Date{EventDate}, m_Duration{Duration},
-      	m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
-  	// Times are minutes since 00:00
-  	const std::size_t MinutesPerDay = 1440;
+        m_Price{Price}, m_StartTime{StartTime}, m_NbSeats{NbSeats} {
+    CheckEventRules();
+}
 
-	CheckTextField(Name, "EventName");
-	CheckDate(EventDate, "Date");
-  	if (StartTime >= MinutesPerDay) {
-    	throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(StartTime) + "]"};
-  	}
-  	if (Duration == 0) {
-    	throw InvalideArg{"Duration must be greater than 0"};
-  	}
-	// Room::RegisterEvent only compares events of the same date, so an event must end before midnight
-	if (StartTime + Duration > MinutesPerDay) {
-		throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(StartTime)
-						+ " + Duration " + std::to_string(Duration) + "]"};
-	}
-	if (NbSeats == 0) {
-		throw InvalideArg{"SellableSeats must be greater than 0"};
-	}
+Event::Event(const Event& other)
+    : m_Name{other.m_Name}, m_Date{other.m_Date}, m_Duration{other.m_Duration},
+        m_Price{other.m_Price}, m_StartTime{other.m_StartTime}, m_NbSeats{other.m_NbSeats} {
+    for (const auto& BookingPtr : other.m_Bookings) {
+        m_Bookings.push_back(std::make_unique<Booking>(*BookingPtr));
+    }
+}
+
+void Event::CheckEventRules() const {
+    // Times are minutes since 00:00
+    const std::size_t MinutesPerDay = 1440;
+
+    CheckTextField(m_Name, "EventName");
+    CheckDate(m_Date, "Date");
+    if (m_StartTime >= MinutesPerDay) {
+        throw InvalideArg{"StartTime must be lower than 1440 [" + std::to_string(m_StartTime) + "]"};
+    }
+    if (m_Duration == 0) {
+        throw InvalideArg{"Duration must be greater than 0"};
+    }
+    if (m_StartTime + m_Duration > MinutesPerDay) {
+        throw InvalideArg{"the event must end before midnight [StartTime " + std::to_string(m_StartTime)
+                        + " + Duration " + std::to_string(m_Duration) + "]"};
+    }
+    if (m_NbSeats == 0) {
+        throw InvalideArg{"SellableSeats must be greater than 0"};
+    }
+    if (m_NbSeats < m_Bookings.size()) {
+        throw InvalideArg{"SellableSeats must not be lower than the " + std::to_string(m_Bookings.size())
+                        + " bookings already made"};
+    }
+}
+
+void Event::validate() const {
+    CheckEventRules();
+}
+
+std::vector<std::string> Event::getParameters() const {
+    return {"Name", "Date", "StartTime", "Duration", "Price", "SellableSeats"};
+}
+
+std::string Event::getParameter(const std::string& name) const {
+    if (name == "Name") { return m_Name; }
+    if (name == "Date") { return m_Date; }
+    if (name == "StartTime") { return MinutesToHour(m_StartTime); }
+    if (name == "Duration") { return MinutesToHour(m_Duration); }
+    if (name == "Price") {
+        std::stringstream Price;
+        Price << std::fixed << std::setprecision(2) << m_Price;
+        return Price.str();
+    }
+    if (name == "SellableSeats") { return std::to_string(m_NbSeats); }
+    throw InvalideArg{"unknown parameter [" + name + "]"};
+}
+
+bool Event::setParameter(const std::string& name, const std::string& value) {
+    if (name == "Name") {
+        CheckTextField(value, name);
+        m_Name = value;
+    } else if (name == "Date") {
+        CheckDate(value, name);
+        m_Date = value;
+    } else if (name == "StartTime") {
+        m_StartTime = HourToMinutes(value, name);
+    } else if (name == "Duration") {
+        m_Duration = HourToMinutes(value, name);
+    } else if (name == "Price") {
+        m_Price = ConvertToPrice(value, name);
+    } else if (name == "SellableSeats") {
+        m_NbSeats = ConvertToSizeT(value, name);
+    } else {
+        return false;
+    }
+    return true;
 }
 
 Event& Event::operator=(const Event& other) {
@@ -76,14 +140,14 @@ void Event::Describe() const {
 }
 
 std::size_t Event::GetStartTime() const {
-  	return m_StartTime; 
+    return m_StartTime; 
 }
 double Event::GetPrice() const {
-  	return m_Price; 
+    return m_Price; 
 }
 
 std::size_t Event::GetBookingCount() const {
-  	return m_Bookings.size(); 
+    return m_Bookings.size(); 
 }
 
 void Event::eventDisplay() const {
@@ -97,16 +161,40 @@ std::size_t Event::GetDuration() const {
 }
 
 std::string Event::GetRawInfos(const std::string& RoomName) const {
-  	std::stringstream Line;
-  	Line << "EVENT;" << GetType() << ";" << RoomName << ";" << m_Name << ";" << m_Date << ";"
+    std::stringstream Line;
+    Line << "EVENT;" << GetType() << ";" << RoomName << ";" << m_Name << ";" << m_Date << ";"
         << m_StartTime << ";" << m_Duration << ";"
         << std::fixed << std::setprecision(2) << m_Price << ";" << m_NbSeats
         << GetExtraRawInfos() << "\n";
-  	for (const auto& BookingPtr : m_Bookings) {
-    	if (!BookingPtr) {
-      		continue;
-    	}
-    	Line << BookingPtr->GetRawInfos(m_Name);
-  	}
-  	return Line.str();
+    for (const auto& BookingPtr : m_Bookings) {
+        if (!BookingPtr) {
+            continue;
+        }
+        Line << BookingPtr->GetRawInfos(m_Name);
+    }
+    return Line.str();
+}
+std::map<std::string, std::string> EventForm(const Event& Current) {
+    std::map<std::string, std::string> NewValues;
+    for (const std::string& Name : Current.getParameters()) {
+        const std::string CurrentValue = Current.getParameter(Name);
+        std::string Choice;
+        std::cout << "Voulez vous modifier " << Name << " [" << CurrentValue << "] ? [y or else for no] : ";
+        std::cin >> Choice;
+        if (Choice != "y") {
+            continue;
+        }
+        // The answer was read with >>, its end of line is still waiting
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::string Value;
+        while (Value.empty()) {
+            std::cout << "Nouvelle valeur de " << Name << " : ";
+            std::getline(std::cin, Value);
+        }
+        if (Value != CurrentValue) {
+            NewValues[Name] = Value;
+        }
+        std::cout << "\n";
+    }
+    return NewValues;
 }

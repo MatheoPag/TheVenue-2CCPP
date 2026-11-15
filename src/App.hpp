@@ -19,10 +19,12 @@ private:
     std::vector<std::unique_ptr<Event>> m_Events;
     std::vector<Booking> m_Bookings;
     bool m_Running = true;
+    bool m_RunningAdmin = true;
     Data& m_Data;
 
 public:
     explicit App(Data& DataManager);
+    void LoginAdmin();
     void SaveProgramme();
     void LoadData();
     void run();
@@ -34,10 +36,15 @@ public:
     void adminMenu();
     void manageRooms();
     void manageEvents();
-    bool validateEvent(const Event& candidate, int excludeId);
+    void validateEvent(const Room& TargetRoom, const Event& Candidate, const Event* Ignored) const;
     void showAnalysis();
     void AddRoom(std::unique_ptr<Room> NewRoom);
     void Describe() const;
     const std::vector<std::unique_ptr<Room>>& GetRooms() const;
     std::vector<std::pair<Room*,Event*>> GetAndSortEvent(bool Filtred);
+    void ModifRoom();
+    std::vector<std::unique_ptr<Room>>& GetAndShowRooms();
+    void creationRoom();
+    void ModifiEvent();
+    void creationEvent();
 };

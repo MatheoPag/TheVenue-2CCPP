@@ -2,11 +2,15 @@
 #include "Data.hpp"
 #include "CustomError.hpp"
 #include "Utils.hpp"
+#include "Room.hpp"
+#include "Event.hpp"
+
 #include <algorithm>
 #include <vector>
 #include <tuple>
 #include <memory>
 #include <iostream>
+#include <map>
 
 App::App(Data& DataManager) : m_Data{DataManager} {}
 
@@ -56,6 +60,23 @@ void App::run() {
     }
 }
 
+void App::LoginAdmin() {
+    std::string LoginMDP = "Soleil123"; // il est méga sécure mon mdp t'a vue 
+    std::string Login ;
+    std::cout << "Veuillez rentré le mots de passe : " ;
+    std::cin >> Login;
+    if (LoginMDP == Login){
+        m_RunningAdmin = true;
+        while (m_RunningAdmin) {
+            this->adminMenu();
+        }
+    }
+    else{
+        std::cout << "Mot de passe invalide : \n\n\n";
+        return ;
+    }
+}
+
 void App::showMenu() {
     std::cout << "Que voulez vous faire ?\n"
     << "\n"
@@ -84,7 +105,7 @@ void App::showMenu() {
             break;
         case 3 :
             ClearScreen();
-            this->adminMenu();
+            LoginAdmin();
             break;
         case 4 :
             std::cout << "Au revoir !\n";
@@ -98,14 +119,12 @@ void App::showMenu() {
 std::vector<std::pair<Room*,Event*>> App::GetAndSortEvent(bool Filtred){
     std::vector<std::pair<Room*,Event*>> Entries;
 
-    // récupération des event
     for (const auto& RoomPtr : m_Rooms) {
         for (const auto& EventPtr : RoomPtr->GetEvents()) {
             Entries.push_back(std::make_pair(RoomPtr.get(),EventPtr.get()));
         }
     }
 
-    // tri
     std::sort(Entries.begin(), Entries.end(), [](const std::pair<Room*, Event*>& A, 
                                                 const std::pair<Room*, Event*>& B) {
         if (A.second->GetDate() != B.second->GetDate()) {
@@ -158,6 +177,19 @@ std::vector<std::pair<Room*,Event*>> App::showProgramme(bool detailed) {
     return Entries;
 }
 
+std::vector<std::unique_ptr<Room>>& App::GetAndShowRooms() {
+    std::cout << "\033[33mLes Salles\033[0m\n\n";
+    if (m_Rooms.empty()) {
+        std::cout << "Aucun événement prévu pour le moment...\n\n";
+        return m_Rooms;
+    }
+    for (size_t i=0; i < m_Rooms.size(); i++) {
+        std::cout << std::to_string(i+1) << " : " << m_Rooms[i]->GetName() << " | " << m_Rooms[i]->GetCapacity() << " places\n";
+    }
+    
+    return m_Rooms;
+}
+
 void App::bookSeats() {
     std::vector<std::pair<Room*,Event*>> programmeList = this->showProgramme(false);
     if (programmeList.size() > 0) {
@@ -190,21 +222,238 @@ void App::bookSeats() {
     }
 }
 
+
 void App::adminMenu() {
-    std::cout << "\033[33mMenu ADMIN\033[0m" << "\n";
+    std::cout << "\033[33mMenu ADMIN\033[0m" << "\n\n";
+
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m Room\n"
+    << "\t\033[36m2.\033[0m Event\n"
+    << "\t\033[36m3.\033[0m Quitter le mode Administrateur\n"
+    << "\n";
+
+    std::string Choice;
+    
+
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 3);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            this->manageRooms();
+            break;
+        case 2 :
+            ClearScreen();
+            this->manageEvents();
+            break;
+        case 3 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
 
 }
 
-void App::manageRooms() {
+
+void App::ModifRoom() {
+    std::vector<std::unique_ptr<Room>>& Rooms = this->GetAndShowRooms();
+    int RoomIndex = 0;
+    while (RoomIndex == 0) {
+        std::cout << "Quel événement voulez-vous Modifier ? [or 'q' to quit] : ";
+        std::string StrRoomIndex;
+        std::cin >> StrRoomIndex;
+        if (StrRoomIndex == "q"){
+            return;
+        }
+        RoomIndex = ConvertInputToInt(StrRoomIndex, Rooms.size());
+    }
+
+    Room& CurrentRoom = *Rooms[RoomIndex-1];
+
+    std::cout << "Modifier \n";
+    std::pair <std::string, std::size_t> ResultModifier;
+    ResultModifier = RoomForm(true); 
+    if (ResultModifier != std::make_pair(std::string(""), std::size_t(0))) {
+        if (ResultModifier.first != std::string("")){ CurrentRoom.SetName(ResultModifier.first); }
+        if (ResultModifier.second != std::size_t(0)){ CurrentRoom.SetCapacity(ResultModifier.second); }
+        this->SaveProgramme();
+    } else {
+        std::cout << "Modification annulé \n";
+    }
+}
+
+void App::creationRoom() { 
+    std::cout << "Crée \n";
+    std::pair <std::string, std::size_t> ResultCreation;
+    ResultCreation = RoomForm(false);
+    if (ResultCreation == std::make_pair(std::string(""), std::size_t(0))) {
+        std::cout << "Création annulée \n";
+        return;
+    }
+    std::unique_ptr<Room> NewRoom = std::make_unique<Room>(ResultCreation.first, ResultCreation.second);
+    std::cout << "La salle " << NewRoom->GetName() << " a " << NewRoom->GetCapacity() << "\n" ;
+    this->AddRoom(std::move(NewRoom));
+    this->SaveProgramme();
+}
+
+void App::manageRooms() { 
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m Modifier une Room\n"
+    << "\t\033[36m2.\033[0m Crée une Room\n"
+    << "\t\033[36m3.\033[0m Quitter \n";
+
+    std::string Choice;
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 3);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            this->ModifRoom();
+            break;
+        case 2 :
+            ClearScreen();
+            this-> creationRoom();
+            break;
+        case 3 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
+}
+
+void App::ModifiEvent(){
+    std::vector<std::pair<Room*,Event*>> Entries = this->GetAndSortEvent(false);
+    if (Entries.empty()) {
+        std::cout << "Aucun événement à modifier.\n\n";
+        return;
+    }
+    for (size_t i = 0; i < Entries.size(); i++) {
+        std::cout << "\033[33m" << i+1 << ".\033[0m [" << Entries[i].second->GetType() << "] "
+                << Entries[i].second->GetName() << " | " << Entries[i].second->GetDate() << " "
+                << MinutesToHour(Entries[i].second->GetStartTime()) << " | " << Entries[i].first->GetName() << "\n";
+    }
+
+    int EventIndex = 0;
+    while (EventIndex == 0) {
+        std::cout << "Quel événement voulez-vous modifier ? [or 'q' to quit] : ";
+        std::string StrEventIndex;
+        std::cin >> StrEventIndex;
+        if (StrEventIndex == "q"){
+            return;
+        }
+        EventIndex = ConvertInputToInt(StrEventIndex, Entries.size());
+    }
+
+    Room& CurrentRoom = *Entries[EventIndex-1].first;
+    const Event& CurrentEvent = *Entries[EventIndex-1].second;
+
+    std::map<std::string, std::string> NewValues = EventForm(CurrentEvent);
+    if (NewValues.empty()) {
+        std::cout << "Aucune modification effectuée.\n";
+        return;
+    }
+
+    try {
+        std::unique_ptr<Event> Candidate = CurrentEvent.clone();
+        for (const auto& [Name, Value] : NewValues) {
+            if (!Candidate->setParameter(Name, Value)) {
+                throw InvalideArg{"unknown parameter [" + Name + "]"};
+            }
+        }
+        validateEvent(CurrentRoom, *Candidate, &CurrentEvent);
+
+        std::cout << "\nModifications :\n";
+        for (const auto& [Name, Value] : NewValues) {
+            std::cout << "  " << Name << " : " << CurrentEvent.getParameter(Name) << " -> " << Value << "\n";
+        }
+        std::string Confirm;
+        while (Confirm != "y" && Confirm != "n") {
+            std::cout << "\nConfirmer la modification ? [y or n] : ";
+            std::cin >> Confirm;
+        }
+        if (Confirm == "n") {
+            std::cout << "Modification annulée.\n";
+            return;
+        }
+
+        CurrentRoom.ReplaceEvent(&CurrentEvent, std::move(Candidate));
+        std::cout << "Événement modifié.\n";
+        this->SaveProgramme();
+    } catch (const InvalideArg& Error) {
+        std::cerr << "[Error] " << Error.what() << "\nModification annulée.\n";
+    }
+}
+
+void App::creationEvent() {
 
 }
 
 void App::manageEvents() {
+    std::cout << "Que voulez vous faire ?\n"
+    << "\n"
+    << "\t\033[36m1.\033[0m Modifier une Room\n"
+    << "\t\033[36m2.\033[0m Crée une Room\n"
+    << "\t\033[36m3.\033[0m Crée une Room\n"
+    << "\t\033[36m4.\033[0m Quitter \n";
 
+    std::string Choice;
+    int IntChoice = 0;
+    while (IntChoice == 0) {
+        std::cout << "Votre choix : ";
+        std::cin >> Choice;
+        IntChoice = ConvertInputToInt(Choice, 4);
+    };
+
+    switch (IntChoice) {
+        case 1:
+            ClearScreen();
+            this-> ModifiEvent();
+            break;
+        case 2 :
+            ClearScreen();
+            this-> creationEvent();
+            break;
+        case 3 :
+            ClearScreen();
+            // this-> creationRoom(); ici un analyse
+            break;
+        case 4 :
+            std::cout << "Déconnection du mode administrateur \n\n";
+            m_RunningAdmin = false;
+            break;
+        default:
+            break;
+    }
 }
 
-bool App::validateEvent(const Event&, int) {
-    return false;
+
+void App::validateEvent(const Room& TargetRoom, const Event& Candidate, const Event* Ignored) const {
+    Candidate.validate();
+    // Bookings find their event by name in the save file
+    for (const auto& RoomPtr : m_Rooms) {
+        for (const auto& EventPtr : RoomPtr->GetEvents()) {
+            if (EventPtr.get() != Ignored && EventPtr->GetName() == Candidate.GetName()) {
+                throw InvalideArg{"event name already used [" + Candidate.GetName() + "]"};
+            }
+        }
+    }
+    TargetRoom.CheckEvent(Candidate, Ignored);
 }
 
 void App::showAnalysis() {
